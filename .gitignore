@@ -1,4 +1,5 @@
 # Logs
+.workbuddy/
 logs
 *.log
 npm-debug.log*
