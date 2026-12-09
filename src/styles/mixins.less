@@ -1,0 +1,14 @@
+// 通用毛玻璃 mixin，供各组件 module.less 复用，避免样式重复。
+.glass-surface() {
+  background: var(--glass-bg-mixed);
+  border: 1px solid var(--glass-border-mixed);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+}
+
+.glass-card() {
+  background: var(--glass-bg-strong-mixed);
+  -webkit-backdrop-filter: blur(var(--glass-blur-light)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-light)) saturate(var(--glass-saturate));
+}

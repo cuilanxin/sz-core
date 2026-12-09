@@ -1,0 +1,84 @@
+.desktop-icon {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 84px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: background 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+  z-index: 20;
+
+
+  &:hover {
+    background: var(--hover-bg);
+  }
+
+  &-selected {
+    background: var(--hover-bg);
+    border-color: var(--glass-border-mixed);
+  }
+
+  &-dragging {
+    z-index: 30;
+    cursor: grabbing;
+    transform: scale(1.08);
+    background: var(--hover-bg);
+    // box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+
+
+  }
+
+  &-glyph {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(145deg, var(--icon-color), color-mix(in srgb, var(--icon-color) 62%, #000 38%));
+    // box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    color: #fff;
+    font-size: 23px;
+    pointer-events: none;
+  }
+
+  &-label {
+    max-width: 100%;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-size: 14px;
+    line-height: 1.35;
+    text-align: center;
+    // text-shadow: var(--icon-label-shadow);
+    color: #fff;
+    overflow-wrap: anywhere;
+    // font-weight: bold;
+    pointer-events: none;
+    color: var(--text-secondary);
+  }
+}
+
+:global(:root[data-theme='dark']) .desktop-icon-label,
+:global(:root[data-theme='light']) .desktop-icon-selected .desktop-icon-label {
+  text-shadow: none;
+  color: var(--text-primary);
+}
+
+@media (max-width: 720px) {
+  .desktop-icon {
+    width: 72px;
+
+    &-glyph {
+      width: 40px;
+      height: 40px;
+      font-size: 20px;
+    }
+  }
+}

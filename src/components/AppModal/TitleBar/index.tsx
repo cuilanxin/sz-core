@@ -1,0 +1,124 @@
+import { CloseOutlined, MinusOutlined } from '@ant-design/icons'
+import type { PointerEvent } from 'react'
+import { APP_MODAL_TYPE } from '../type'
+import styles from './index.module.less'
+
+
+export interface TitleBarProps {
+  title: string;
+  type: APP_MODAL_TYPE
+  onMinimize: () => void
+  onMaximize: () => void
+  onClose: () => void
+  /** 按住标题栏拖动窗口时触发（点击控制按钮不会触发）。 */
+  onDragStart?: (event: PointerEvent<HTMLDivElement>) => void
+}
+
+function MaximizeGlyph() {
+  return (
+    <svg
+      viewBox="0 0 14 14"
+      width="11"
+      height="11"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect
+        x="2.4"
+        y="2.4"
+        width="9.2"
+        height="9.2"
+        rx="1.2"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+    </svg>
+  )
+}
+
+
+function TitleBar(props: TitleBarProps) {
+  const { type, onMinimize, onMaximize, onClose, title, onDragStart } = props
+
+  // 标题栏任意位置（含控制按钮）都允许拖拽窗口，保证窗口被拖出屏幕后仍能抓回。
+  // 按钮的 onClick 仍然生效：未移动时是点击，移动后才由 AppModal 判定为拖拽。
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    onDragStart?.(event)
+  }
+
+  if (type === APP_MODAL_TYPE.MAC) {
+    return (
+      <div
+        className={`${styles['title-bar']} ${styles['mac']}`}
+        onPointerDown={handlePointerDown}
+      >
+        <div className={styles['mac-controls']}>
+          <button
+            type="button"
+            className={`${styles['mac-controls-btn']} ${styles['mac-controls-close']}`}
+            onClick={onClose}
+            aria-label="关闭窗口"
+            title="关闭"
+          />
+          <button
+            type="button"
+            className={`${styles['mac-controls-btn']} ${styles['mac-controls-minimize']}`}
+            onClick={onMinimize}
+            aria-label="最小化窗口"
+            title="最小化"
+          />
+          <button
+            type="button"
+            className={`${styles['mac-controls-btn']} ${styles['mac-controls-zoom']}`}
+            onClick={onMaximize}
+            aria-label="最大化窗口"
+            title="最大化"
+          />
+        </div>
+
+        <div className={styles['title-bar-title']}>{title}</div>
+      </div>
+    )
+  }
+
+  return (
+    <div
+      className={`${styles['title-bar']} ${styles['win']}`}
+      onPointerDown={handlePointerDown}
+    >
+      <div className={styles['title-bar-title']}>{title}</div>
+
+      <div className={styles['win-controls']}>
+        <button
+          type="button"
+          className={styles['win-controls-btn']}
+          onClick={onMinimize}
+          aria-label="最小化"
+          title="最小化"
+        >
+          <MinusOutlined />
+        </button>
+        <button
+          type="button"
+          className={styles['win-controls-btn']}
+          onClick={onMaximize}
+          aria-label="最大化"
+          title="最大化"
+        >
+          <MaximizeGlyph />
+        </button>
+        <button
+          type="button"
+          className={`${styles['win-controls-btn']} ${styles['win-controls-close']}`}
+          onClick={onClose}
+          aria-label="关闭"
+          title="关闭"
+        >
+          <CloseOutlined />
+        </button>
+      </div>
+    </div>
+  )
+}
+
+export default TitleBar

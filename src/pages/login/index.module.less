@@ -1,0 +1,184 @@
+@import '@/styles/mixins.less';
+
+@keyframes login-spotlight-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.login {
+  --login-accent: var(--app-primary-color, #0071e3);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  color: var(--text-primary);
+  isolation: isolate;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(760px 520px at 12% 12%, rgba(255, 183, 140, 0.8), transparent 62%),
+      radial-gradient(820px 600px at 88% 18%, rgba(126, 183, 255, 0.78), transparent 60%),
+      radial-gradient(720px 620px at 68% 96%, rgba(255, 142, 198, 0.52), transparent 58%),
+      linear-gradient(135deg, #ffd9be 0%, #d5e8ff 48%, #f6d7ff 100%);
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(60% 55% at 50% 45%, rgba(255, 255, 255, 0.22), transparent 70%);
+  }
+
+  &-card {
+    --spot-x: 50%;
+    --spot-y: 0%;
+
+    position: relative;
+    width: min(460px, 100%);
+    padding: 32px;
+    border-radius: 28px;
+    isolation: isolate;
+    .glass-surface();
+  }
+
+  &-card-spotlight {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      340px circle at var(--spot-x) var(--spot-y),
+      color-mix(in srgb, var(--login-accent) 24%, transparent),
+      transparent 68%
+    );
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+
+  &-card:hover &-card-spotlight {
+    opacity: 1;
+    animation: login-spotlight-breathe 3.2s ease-in-out infinite;
+  }
+
+  &-card-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  &-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  &-brand-mark {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    border-radius: 15px;
+    background: linear-gradient(
+      145deg,
+      var(--login-accent),
+      color-mix(in srgb, var(--login-accent) 62%, #000 38%)
+    );
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--login-accent) 32%, transparent);
+    color: #fff;
+    font-size: 24px;
+  }
+
+  &-brand-title {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.2;
+    letter-spacing: -0.3px;
+  }
+
+  &-brand-subtitle {
+    margin: 4px 0 0;
+    color: var(--text-tertiary);
+    font-size: 12.5px;
+  }
+
+  &-steps {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 26px 0 20px;
+    color: var(--text-tertiary);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  &-steps-item {
+    transition: color 160ms ease;
+
+    &-active {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    &-done {
+      color: var(--login-accent);
+    }
+  }
+
+  &-steps-line {
+    flex: 1;
+    height: 1px;
+    background: var(--divider);
+  }
+
+  &-footer {
+    margin: 18px 0 0;
+    color: var(--text-tertiary);
+    font-size: 12px;
+    letter-spacing: 0.4px;
+  }
+}
+
+:global(:root[data-theme='dark']) .login {
+  &::before {
+    background:
+      radial-gradient(760px 520px at 12% 12%, rgba(128, 52, 96, 0.68), transparent 62%),
+      radial-gradient(820px 600px at 88% 18%, rgba(28, 78, 150, 0.76), transparent 60%),
+      radial-gradient(720px 620px at 68% 96%, rgba(96, 34, 124, 0.64), transparent 58%),
+      linear-gradient(135deg, #17142a 0%, #0e2038 55%, #20102b 100%);
+  }
+
+  &::after {
+    background: radial-gradient(60% 55% at 50% 45%, rgba(255, 255, 255, 0.06), transparent 70%);
+  }
+}
+
+@media (max-width: 520px) {
+  .login {
+    padding: 16px;
+
+    &-card {
+      padding: 24px 20px;
+      border-radius: 22px;
+    }
+  }
+}

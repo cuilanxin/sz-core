@@ -1,0 +1,78 @@
+@import '@/styles/mixins.less';
+
+.app-main {
+  position: relative;
+  z-index: 10;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+
+  :global(.ant-spin-container) {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  &-widgets {
+    // width: fit-content;
+    position: absolute;
+    z-index: 1;
+    top: clamp(18px, 3vh, 40px);
+    right: clamp(16px, 2.5vw, 40px);
+    display: flex;
+    flex-direction: column;
+
+    gap: 14px;
+    width: clamp(240px, 20vw, 288px);
+    max-height: calc(100% - 120px - 36px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    // padding: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--glass-border-mixed) transparent;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+
+    & section {
+      flex: none;
+    }
+
+    // 底部程序坞占位，卡片栏滚动到底也不与程序坞重叠。
+    // &::after {
+    //   content: '';
+    //   flex: 0 0 auto;
+    //   height: 4px;
+    // }
+
+
+    &::-webkit-scrollbar {
+      width: 5px;
+      display: none;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border-radius: 3px;
+      background: var(--glass-border-mixed);
+    }
+  }
+
+  // ----------
+  @media (max-width: 900px) {
+    &-widgets {
+      width: 240px;
+      top: 24px;
+      right: 24px;
+      max-height: calc(100% - 100px);
+    }
+  }
+
+  @media (max-width: 720px) {
+    flex-direction: column;
+
+    &-widgets {
+      width: 240px;
+      top: 16px;
+      right: 16px;
+      max-height: calc(100% - 100px);
+    }
+  }
+}

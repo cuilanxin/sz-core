@@ -1,0 +1,177 @@
+@import '../../../styles/mixins.less';
+
+.global-status-bar {
+  position: relative;
+  z-index: 20;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 36px;
+  padding: 0 18px;
+  border-width: 0 0 1px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  .glass-surface();
+
+  &-left,
+  &-right {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  &-left {
+    gap: 6px;
+  }
+
+  &-right {
+    gap: 14px;
+  }
+
+  &-status-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background 160ms ease, transform 160ms ease;
+
+    &:hover {
+      background: var(--hover-bg);
+      transform: translateY(-1px);
+    }
+  }
+
+  &-apple {
+    margin-right: 2px;
+  }
+
+  &-app-name {
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+
+  &-menus {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    overflow: hidden;
+  }
+
+  &-menu {
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 12.5px;
+    white-space: nowrap;
+    cursor: default;
+
+    &:hover {
+      background: var(--hover-bg);
+    }
+  }
+
+  &-battery {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-primary);
+  }
+
+  &-clock {
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ============ 控制中心 ============ */
+  &-control-center {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 264px;
+    padding: 4px;
+  }
+
+  &-control-card {
+    padding: 14px 14px 10px;
+    border: 1px solid var(--divider);
+    border-radius: 14px;
+    .glass-card();
+  }
+
+  &-control-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  &-control-card-value {
+    color: var(--text-tertiary);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &-segment-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &-control-card-slider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 2px;
+
+    :global(.ant-slider) {
+      flex: 1;
+      margin: 0;
+    }
+  }
+
+  &-control-card-slider-icon {
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+
+  &-control-card-reset {
+    margin-top: 2px;
+    padding: 0;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  &-control-card-note {
+    margin: 4px 0 0;
+    color: var(--text-tertiary);
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 720px) {
+    &-menus {
+      display: none;
+    }
+
+    padding: 0 12px;
+
+    &-right {
+      gap: 8px;
+    }
+  }
+}

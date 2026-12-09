@@ -1,0 +1,135 @@
+.login-form {
+  :global(.ant-btn-primary) {
+    height: 44px;
+    border-radius: 12px;
+    box-shadow: 0 10px 24px color-mix(in srgb, var(--login-accent) 26%, transparent);
+  }
+
+  &-switch {
+    margin-bottom: 22px;
+
+    :global(.ant-segmented) {
+      padding: 4px;
+      border-radius: 12px;
+    }
+  }
+
+  &-method-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &-submit {
+    margin-top: 6px;
+  }
+
+  &-float-field {
+    position: relative;
+    margin-bottom: 20px;
+
+    :global(.ant-form-item-label) {
+      position: absolute;
+      left: 30px;
+      top: 50%;
+      z-index: 3;
+      height: auto;
+      padding: 0 4px;
+      transform: translateY(-50%);
+      transform-origin: left center;
+      pointer-events: none;
+      transition: top 180ms ease, transform 180ms ease, color 180ms ease;
+    }
+
+    :global(.ant-form-item-label > label) {
+      color: var(--text-tertiary);
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 180ms ease, font-weight 180ms ease;
+    }
+
+    :global(.ant-form-item-control) {
+      min-height: auto;
+    }
+
+    :global(.ant-input-affix-wrapper) {
+      height: 52px;
+      padding-left: 12px;
+      border-radius: 12px;
+    }
+
+    &:focus-within,
+    &:has(input:not(:placeholder-shown)) {
+      :global(.ant-form-item-label) {
+        top: 0;
+        transform: translateX(-15px) translateY(-50%);
+      }
+
+      :global(.ant-form-item-label > label) {
+        color: var(--login-accent);
+        font-weight: 600;
+      }
+    }
+  }
+
+  &-hint,
+  &-pki-tip {
+    margin: 14px 0 0;
+    color: var(--text-tertiary);
+    font-size: 12px;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  &-pki {
+    :global(.ant-btn-primary) {
+      margin-top: 18px;
+    }
+  }
+
+  &-pki-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid var(--divider);
+    border-radius: 16px;
+    background: var(--card-bg-mixed);
+  }
+
+  &-pki-card-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--login-accent) 14%, transparent);
+    color: var(--login-accent);
+    font-size: 21px;
+  }
+
+  &-pki-card-meta {
+    min-width: 0;
+    flex: 1;
+  }
+
+  &-pki-card-title {
+    margin-bottom: 4px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  &-pki-card-value {
+    color: var(--text-tertiary);
+    font-size: 11.5px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  &-pki-card-status {
+    flex: 0 0 auto;
+    color: #30d158;
+    font-size: 18px;
+  }
+}

@@ -1,0 +1,61 @@
+@keyframes chasing-light-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.chasing-light {
+  --chasing-light-x: 50%;
+  --chasing-light-y: 0%;
+  --chasing-light-color: #0071e3;
+  --chasing-light-size: 340px;
+  --chasing-light-strength: 24%;
+  --chasing-light-breathe-duration: 3.2s;
+
+  position: relative;
+  display: block;
+  isolation: isolate;
+
+  &-inline {
+    display: inline-block;
+  }
+
+  &-spotlight {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      circle var(--chasing-light-size) at var(--chasing-light-x) var(--chasing-light-y),
+      color-mix(in srgb, var(--chasing-light-color) var(--chasing-light-strength), transparent),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+
+  &-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  &:hover &-spotlight {
+    opacity: 1;
+  }
+
+  &-breathe:hover &-spotlight {
+    animation: chasing-light-breathe var(--chasing-light-breathe-duration) ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chasing-light-breathe:hover .chasing-light-spotlight {
+    animation: none;
+  }
+}
