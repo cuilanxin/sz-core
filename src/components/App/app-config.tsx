@@ -13,15 +13,18 @@ import {
   // SmileOutlined,
   DeleteOutlined
 } from '@ant-design/icons'
+import AppSettings from "./AppSettings"
+import type { DesktopIconProps } from "../DesktopIcon"
 
-
+export interface AppComponentProps extends DesktopIconProps {}
 interface AppConfig {
+  // placement
   appId: string
   appName: string
   icon: ReactNode
   color?: string
   gradient?: string
-
+  component?:  (props: AppComponentProps) => React.JSX.Element
 }
 
 export const appConfigList: Record<string, AppConfig> = {
@@ -29,12 +32,13 @@ export const appConfigList: Record<string, AppConfig> = {
     appId: 'project',
     appName: '项目文档',
     icon: <FileTextOutlined />,
-    color: '#ff9f0a'
+    color: '#ff9f0a',
   },
 
   settings: {
     appId: 'settings',
     appName: '系统设置',
+    component: AppSettings,
     icon: <SettingOutlined />,
     color: '#8e8e93',
     gradient: 'linear-gradient(145deg, #b0b0b8, #6e6e73)'

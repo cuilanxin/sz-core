@@ -14,7 +14,7 @@ function getGreeting(hour: number): { text: string; icon: React.ReactNode } {
 
 const pad = (value: number) => String(value).padStart(2, '0')
 
-export default function DateCard() {
+function DateCard() {
   const [now, setNow] = useState(() => new Date())
 
   useEffect(() => {
@@ -45,3 +45,5 @@ export default function DateCard() {
     </section>
   )
 }
+
+export default DateCard

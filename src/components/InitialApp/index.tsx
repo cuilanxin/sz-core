@@ -12,6 +12,7 @@ function InitialApp() {
     
   return (
     <AppModal
+      open
       title={'欢迎使用 Web Desktop1'}
       type={APP_MODAL_TYPE.WIN}
       onMinimize={function (): void {

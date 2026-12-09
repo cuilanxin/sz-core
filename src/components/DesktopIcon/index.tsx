@@ -3,8 +3,8 @@ import styles from './index.module.less'
 import { Tooltip } from 'antd'
 
 export interface DesktopIconProps {
-  id: string
-  name: string
+  appId: string
+  appName: string
   icon: ReactNode
   color: string
   /** 默认纵向排列的序号（从 0 开始，左上角起）。 */
@@ -34,15 +34,14 @@ interface DragState {
  */
 function DesktopIcon(props: DesktopIconProps) {
   const {
-    id,
-    name,
+    appId,
+    appName,
     icon,
     color,
     index = 0,
     selected = false,
     onClick,
   } = props
-
   const [position, setPosition] = useState({
     x: 0,
     y: index * (ITEM_HEIGHT + ITEM_GAP),
@@ -112,10 +111,10 @@ function DesktopIcon(props: DesktopIconProps) {
   ].filter(Boolean).join(' ')
 
   return (
-    <Tooltip title={name} placement="right">
+    <Tooltip title={appName} placement="right">
       <button
         type="button"
-        data-desktop-icon={id}
+        data-desktop-icon={appId}
         className={className}
         style={
           {
@@ -130,10 +129,11 @@ function DesktopIcon(props: DesktopIconProps) {
         onPointerCancel={onPointerUp}
       >
         <span className={styles.desktopIconGlyph}>{icon}</span>
-        <span className={styles.desktopIconLabel}>{name}</span>
+        <span className={styles.desktopIconLabel}>{appName}</span>
       </button>
     </Tooltip>
   )
 }
+
 
 export default DesktopIcon

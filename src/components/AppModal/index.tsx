@@ -4,6 +4,7 @@ import styles from './index.module.less'
 
 interface AppModalProps extends TitleBarProps {
   children?: ReactNode
+  open: boolean
 }
 
 interface Rect {
@@ -87,7 +88,7 @@ function clampRect(rect: Rect): Rect {
 }
 
 function AppModal(props: AppModalProps) {
-  const { children, ...titleBarProps } = props
+  const { open, children, ...titleBarProps } = props
   const [rect, setRect] = useState<Rect>(createInitialRect)
   const rectRef = useRef(rect)
   const interactionRef = useRef<Interaction | null>(null)
@@ -187,21 +188,23 @@ function AppModal(props: AppModalProps) {
     [beginInteraction],
   )
 
-    const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-        const rect = event.currentTarget.getBoundingClientRect()
-        event.currentTarget.style.setProperty('--spot-x', `${event.clientX - rect.left}px`)
-        event.currentTarget.style.setProperty('--spot-y', `${event.clientY - rect.top}px`)
-      }
-    
-      const onPointerLeave = (event: React.PointerEvent<HTMLDivElement>) => {
-        event.currentTarget.style.setProperty('--spot-x', '50%')
-        event.currentTarget.style.setProperty('--spot-y', '0%')
-      }
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    event.currentTarget.style.setProperty('--spot-x', `${event.clientX - rect.left}px`)
+    event.currentTarget.style.setProperty('--spot-y', `${event.clientY - rect.top}px`)
+  }
+
+  const onPointerLeave = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.currentTarget.style.setProperty('--spot-x', '50%')
+    event.currentTarget.style.setProperty('--spot-y', '0%')
+  }
+
+  if(!open) return null;
 
   return (
     <div
-    onPointerLeave={onPointerLeave}
-    onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+      onPointerMove={onPointerMove}
       className={styles['app-modal']}
       style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
     >

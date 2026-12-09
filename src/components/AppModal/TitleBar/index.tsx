@@ -6,7 +6,7 @@ import styles from './index.module.less'
 
 export interface TitleBarProps {
   title: string;
-  type: APP_MODAL_TYPE
+  type?: APP_MODAL_TYPE
   onMinimize: () => void
   onMaximize: () => void
   onClose: () => void
@@ -38,8 +38,13 @@ function MaximizeGlyph() {
 
 
 function TitleBar(props: TitleBarProps) {
-  const { type, onMinimize, onMaximize, onClose, title, onDragStart } = props
+  const { type = APP_MODAL_TYPE.WIN, onMinimize, onMaximize, onClose, title, onDragStart } = props
 
+
+  const stopPropagation = (event: PointerEvent<HTMLButtonElement>) => {
+    event.stopPropagation()
+  }
+  
   // 标题栏任意位置（含控制按钮）都允许拖拽窗口，保证窗口被拖出屏幕后仍能抓回。
   // 按钮的 onClick 仍然生效：未移动时是点击，移动后才由 AppModal 判定为拖拽。
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -93,6 +98,7 @@ function TitleBar(props: TitleBarProps) {
           type="button"
           className={styles['win-controls-btn']}
           onClick={onMinimize}
+          onPointerDown={stopPropagation}
           aria-label="最小化"
           title="最小化"
         >
@@ -101,6 +107,7 @@ function TitleBar(props: TitleBarProps) {
         <button
           type="button"
           className={styles['win-controls-btn']}
+          onPointerDown={stopPropagation}
           onClick={onMaximize}
           aria-label="最大化"
           title="最大化"
@@ -109,6 +116,7 @@ function TitleBar(props: TitleBarProps) {
         </button>
         <button
           type="button"
+          onPointerDown={stopPropagation}
           className={`${styles['win-controls-btn']} ${styles['win-controls-close']}`}
           onClick={onClose}
           aria-label="关闭"
