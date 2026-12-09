@@ -12,8 +12,8 @@ interface AppListItem {
 
 const mockList: AppListItem[] = [
   {
-    appId: 'finder',
-    appName: '访达',
+    appId: 'welcome',
+    appName: '欢迎使用',
     x: 0,
     y: 0,
     destopIcon: true,

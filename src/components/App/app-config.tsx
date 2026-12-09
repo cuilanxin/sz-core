@@ -11,12 +11,14 @@ import {
   PlayCircleFilled,
   SettingOutlined,
   // SmileOutlined,
-  DeleteOutlined
+  DeleteOutlined,
+  SmileOutlined
 } from '@ant-design/icons'
-import AppSettings from "./AppSettings"
 import type { DesktopIconProps } from "../DesktopIcon"
+import AppSettings from "./AppSettings"
+import AppWelcome from "./AppWelcome"
 
-export interface AppComponentProps extends DesktopIconProps {}
+export interface AppComponentProps extends DesktopIconProps { }
 interface AppConfig {
   // placement
   appId: string
@@ -24,17 +26,17 @@ interface AppConfig {
   icon: ReactNode
   color?: string
   gradient?: string
-  component?:  (props: AppComponentProps) => React.JSX.Element
+  component?: (props: AppComponentProps) => React.JSX.Element
 }
 
 export const appConfigList: Record<string, AppConfig> = {
-  project: {
-    appId: 'project',
-    appName: '项目文档',
-    icon: <FileTextOutlined />,
-    color: '#ff9f0a',
+  welcome: {
+    appId: 'welcome',
+    appName: '欢迎使用',
+    icon: <SmileOutlined />,
+    color: '#bf5af2',
+    component: AppWelcome,
   },
-
   settings: {
     appId: 'settings',
     appName: '系统设置',
@@ -42,6 +44,13 @@ export const appConfigList: Record<string, AppConfig> = {
     icon: <SettingOutlined />,
     color: '#8e8e93',
     gradient: 'linear-gradient(145deg, #b0b0b8, #6e6e73)'
+  },
+
+  project: {
+    appId: 'project',
+    appName: '项目文档',
+    icon: <FileTextOutlined />,
+    color: '#ff9f0a',
   },
 
   finder: { appId: 'finder', appName: '访达', icon: <FolderOpenOutlined />, color: '#0a84ff', gradient: 'linear-gradient(145deg, #4aa8ff, #0a63d9)' },

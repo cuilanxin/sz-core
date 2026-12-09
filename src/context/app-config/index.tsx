@@ -59,7 +59,6 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
   const closeApp: AppConfigContextValue['closeApp'] = (appId) => {
     setActiveAppId(null)
     const { [appId]: _, ...reset } = appStatus;
-    console.log('cuilanxin reset', reset)
     setAppStatus(reset)
     // setAppStatus({
     //   ...appStatus,

@@ -30,7 +30,7 @@ function AppSettings(props: AppComponentProps) {
         color={color!}
         index={index}
         selected={activeAppId === appId}
-        onClick={() => openApp(appId)}
+        onDoubleClick={() => openApp(appId)}
       />
 
       <AppModal

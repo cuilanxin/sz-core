@@ -23,7 +23,7 @@ function AppMain() {
     >
       <DesktopIcons />
 
-      <InitialApp />
+      {/* <InitialApp /> */}
 
       <div className={styles['app-main-widgets']}>
         {/* <UserCard

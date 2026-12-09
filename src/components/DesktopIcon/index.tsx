@@ -11,6 +11,7 @@ export interface DesktopIconProps {
   index?: number
   selected?: boolean
   onClick?: () => void
+  onDoubleClick?: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void
 }
 
 const ITEM_WIDTH = 84
@@ -41,6 +42,7 @@ function DesktopIcon(props: DesktopIconProps) {
     index = 0,
     selected = false,
     onClick,
+    onDoubleClick,
   } = props
   const [position, setPosition] = useState({
     x: 0,
@@ -116,6 +118,7 @@ function DesktopIcon(props: DesktopIconProps) {
         type="button"
         data-desktop-icon={appId}
         className={className}
+        onDoubleClick={onDoubleClick}
         style={
           {
             left: position.x,
