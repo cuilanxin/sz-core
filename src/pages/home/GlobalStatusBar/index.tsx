@@ -16,7 +16,11 @@ function GlobalStatusBar() {
   } as CSSProperties
 
   return (
-    <header className={styles['global-status-bar']} style={rootStyle}>
+    <header
+      className={styles['global-status-bar']}
+      style={rootStyle}
+      data-global-status-bar=""
+    >
       <div className={styles['global-status-bar-left']}>
         <div className={styles['global-status-bar-brand']}>
           <span className={styles['global-status-bar-brand-icon']} aria-hidden="true">

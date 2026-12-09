@@ -38,6 +38,8 @@ a {
 /* ============ 主题变量（全局作用域，由 ThemeContext 动态注入） ============ */
 :root {
   --status-accent: #0071e3;
+  /* 顶部状态栏高度：AppModal 拖拽时的顶部安全边界 */
+  --app-status-bar-height: 48px;
   --app-brightness: 1;
   /* 主题主色：ThemeContext 会按 mode 覆盖这三个变量，antd 与全局样式共用同一组色值 */
   --app-primary-color: #0071e3;

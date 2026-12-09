@@ -34,32 +34,50 @@ const DRAG_THRESHOLD = 4
 
 const RESIZE_HANDLES: ResizeDirection[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
 
+/**
+ * 顶部安全边界：优先取 GlobalStatusBar 的实际底部；
+ * 状态栏尚未挂载时回退到全局 CSS 变量 --app-status-bar-height。
+ */
+function getSafeTop(): number {
+  if (typeof document === 'undefined') return 0
+
+  const statusBar = document.querySelector<HTMLElement>('[data-global-status-bar]')
+  if (statusBar) return statusBar.getBoundingClientRect().bottom
+
+  const cssHeight = Number.parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue('--app-status-bar-height'),
+  )
+  return Number.isFinite(cssHeight) ? cssHeight : 0
+}
+
 function createInitialRect(): Rect {
   const viewportWidth = window.innerWidth
   const viewportHeight = window.innerHeight
+  const safeTop = getSafeTop()
   const width = Math.min(940, Math.max(MIN_WIDTH, viewportWidth - 48))
   const height = Math.max(MIN_HEIGHT, Math.round(viewportHeight * 0.5))
-  return {
+  return clampRect({
     x: Math.max(0, Math.round((viewportWidth - width) / 2)),
-    y: Math.max(0, Math.round((viewportHeight - height) / 2)),
+    y: Math.max(safeTop, Math.round((viewportHeight - height) / 2)),
     width,
     height,
-  }
+  })
 }
 
 function clampRect(rect: Rect): Rect {
   const viewportWidth = window.innerWidth
   const viewportHeight = window.innerHeight
+  const safeTop = getSafeTop()
   const width = Math.max(MIN_WIDTH, Math.min(rect.width, viewportWidth))
-  const height = Math.max(MIN_HEIGHT, Math.min(rect.height, viewportHeight))
+  const height = Math.max(MIN_HEIGHT, Math.min(rect.height, viewportHeight - safeTop))
 
   // 软边界：窗口至少保留 GRIP_SIZE 的宽度/高度在视口内，无论往哪个方向拖都能抓回。
   // x 允许为负（左侧移出屏幕），但右边缘必须 >= GRIP_SIZE；右边缘不超过视口宽 - GRIP_SIZE。
   const minX = GRIP_SIZE - width
   const maxX = viewportWidth - GRIP_SIZE
-  // y 保持标题栏可见（>= 0），向下最多让顶部留 GRIP_SIZE 在视口内。
-  const minY = 0
-  const maxY = viewportHeight - GRIP_SIZE
+  // 顶部不能进入 GlobalStatusBar：最多拖到与状态栏下沿贴合。
+  const minY = safeTop
+  const maxY = Math.max(safeTop, viewportHeight - GRIP_SIZE)
   return {
     width,
     height,
@@ -77,6 +95,11 @@ function AppModal(props: AppModalProps) {
   useEffect(() => {
     rectRef.current = rect
   }, [rect])
+
+  // 状态栏挂载后校正一次初始位置，保证首屏也遵循顶部安全边界。
+  useEffect(() => {
+    setRect((current) => clampRect(current))
+  }, [])
 
   useEffect(() => {
     const handleMove = (event: globalThis.PointerEvent) => {
@@ -107,10 +130,10 @@ function AppModal(props: AppModalProps) {
       }
       if (direction.includes('n')) {
         height = Math.max(MIN_HEIGHT, origin.height - dy)
-        y = origin.y + (origin.height - height)
+        y = Math.max(getSafeTop(), origin.y + (origin.height - height))
       }
 
-      setRect({ x, y, width, height })
+      setRect(clampRect({ x, y, width, height }))
     }
 
     const handleUp = (event: globalThis.PointerEvent) => {
