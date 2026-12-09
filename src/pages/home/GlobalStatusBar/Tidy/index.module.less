@@ -1,0 +1,43 @@
+.tidy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-bg) 56%, transparent);
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 180ms ease, border-color 180ms ease, background 180ms ease,
+    transform 180ms ease;
+
+  &:hover {
+    color: var(--status-accent);
+    border-color: color-mix(in srgb, var(--status-accent) 42%, var(--divider));
+    background: color-mix(in srgb, var(--status-accent) 10%, transparent);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  &-label {
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 720px) {
+  .tidy-btn {
+    width: 30px;
+    padding: 0;
+
+    &-label {
+      display: none;
+    }
+  }
+}

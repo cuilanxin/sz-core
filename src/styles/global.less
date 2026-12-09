@@ -37,6 +37,7 @@ a {
 
 /* ============ 主题变量（全局作用域，由 ThemeContext 动态注入） ============ */
 :root {
+  --status-accent: #0071e3;
   --app-brightness: 1;
   /* 主题主色：ThemeContext 会按 mode 覆盖这三个变量，antd 与全局样式共用同一组色值 */
   --app-primary-color: #0071e3;
@@ -179,16 +180,22 @@ html body .ant-form {
 }
 
 /* ============ antd Segmented：全局主题色与间距覆盖 ============ */
-/* 选中项文字/轨道/hover 全部改用主题色；轨道内边距统一为 4px。 */
+/* 选中项用主题色实心块 + 白字 + 主题色投影，和半透明轨道形成强对比，一眼能看出选中态；
+   hover/按下也有明显的主题色反馈；轨道内边距统一为 4px。 */
 html body .ant-segmented {
   --ant-segmented-track-padding: 4px !important;
   --ant-segmented-track-bg: var(--glass-bg-mixed) !important;
   --ant-segmented-item-color: var(--text-secondary) !important;
-  --ant-segmented-item-hover-color: var(--app-primary-color-hover) !important;
-  --ant-segmented-item-hover-bg: color-mix(in srgb, var(--app-primary-color) 10%, transparent) !important;
-  --ant-segmented-item-active-bg: color-mix(in srgb, var(--app-primary-color) 18%, transparent) !important;
-  --ant-segmented-item-selected-color: var(--app-primary-color) !important;
-  --ant-segmented-item-selected-bg: var(--glass-bg-strong-mixed) !important;
+  --ant-segmented-item-hover-color: var(--app-primary-color) !important;
+  --ant-segmented-item-hover-bg: color-mix(in srgb, var(--app-primary-color) 16%, transparent) !important;
+  --ant-segmented-item-active-bg: color-mix(in srgb, var(--app-primary-color) 26%, transparent) !important;
+  --ant-segmented-item-selected-color: #fff !important;
+  --ant-segmented-item-selected-bg: var(--app-primary-color) !important;
+}
+
+/* 选中项投影：antd 把 box-shadow 写死在选中态规则里，需单独覆盖以强化立体感 */
+html body .ant-segmented .ant-segmented-item-selected {
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--app-primary-color) 38%, transparent) !important;
 }
 
 :root[data-theme='light'] {
