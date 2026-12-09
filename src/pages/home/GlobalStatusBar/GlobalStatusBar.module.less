@@ -278,8 +278,8 @@
     transition: color 180ms ease, background 180ms ease, transform 180ms ease;
 
     &:hover {
-      color: var(--text-primary);
-      background: var(--hover-bg);
+      color: var(--status-accent);
+      background: color-mix(in srgb, var(--status-accent) 10%, transparent);
       transform: translateY(-1px);
     }
 
@@ -306,7 +306,7 @@
     background: color-mix(in srgb, var(--card-bg) 68%, transparent);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
-    cursor: default;
+    cursor: pointer;
     transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 
     &:hover {
@@ -314,6 +314,10 @@
       border-color: color-mix(in srgb, var(--status-accent) 42%, var(--divider));
       box-shadow: 0 8px 22px color-mix(in srgb, var(--status-accent) 16%, transparent);
     }
+  }
+
+  &-user-popover {
+    width: 280px;
   }
 
   &-user-avatar {
@@ -416,18 +420,34 @@
     font-size: 15px;
   }
 
-  &-control-card-reset {
-    margin-top: 2px;
-    padding: 0;
-    height: 24px;
-    font-size: 12px;
-  }
-
   &-control-card-note {
     margin: 4px 0 0;
     color: var(--text-tertiary);
     font-size: 11px;
     line-height: 1.6;
+  }
+
+  /* 恢复默认：控制面板级操作，独立于亮度卡片，避免歧义 */
+  &-control-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 4px 0;
+  }
+
+  &-control-footer-reset {
+    height: 26px;
+    margin: 0;
+    padding: 0;
+    font-size: 12px;
+  }
+
+  &-control-footer-note {
+    color: var(--text-tertiary);
+    font-size: 10.5px;
+    line-height: 1.5;
+    text-align: right;
   }
 
   @media (max-width: 960px) {
@@ -462,6 +482,15 @@
     }
 
     &-duty-trigger-label {
+      display: none;
+    }
+
+    &-tidy {
+      width: 30px;
+      padding: 0;
+    }
+
+    &-tidy-label {
       display: none;
     }
 

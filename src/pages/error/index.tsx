@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
-import styles from './Error.module.less'
+// import ChasingLight from '@/components/ChasingLight'
+import styles from './index.module.less'
 
 interface ErrorPageProps {
   /** 捕获到的错误；直接访问页面时可为空。 */
@@ -23,6 +24,7 @@ export default function ErrorPage({ error, onReset }: ErrorPageProps) {
     }
   }
 
+  // styles['error-backdrop']
   return (
     <div className={styles.error}>
       <div className={styles.errorCard}>
@@ -58,5 +60,6 @@ export default function ErrorPage({ error, onReset }: ErrorPageProps) {
         </div>
       </div>
     </div>
+
   )
 }

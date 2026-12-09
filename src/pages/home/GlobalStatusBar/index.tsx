@@ -8,9 +8,11 @@ import {
   MoonOutlined,
   PhoneOutlined,
   RadarChartOutlined,
+  ReloadOutlined,
   SearchOutlined,
   SlidersOutlined,
   SunOutlined,
+  ToolOutlined,
   UserOutlined,
 } from '@ant-design/icons'
 import { useTheme, type ThemeMode } from '@/context/ThemeContext'
@@ -19,6 +21,7 @@ import {
   SESSION_KEY,
   type LoginSession,
 } from '@/utils/session'
+import UserCard from './UserCard'
 import styles from './GlobalStatusBar.module.less'
 
 interface DutyMember {
@@ -106,11 +109,10 @@ export default function GlobalStatusBar() {
               </span>
             </span>
             <span
-              className={`${styles['global-status-bar-duty-item-status']} ${
-                member.status === '在岗'
+              className={`${styles['global-status-bar-duty-item-status']} ${member.status === '在岗'
                   ? styles['global-status-bar-duty-item-status-on']
                   : styles['global-status-bar-duty-item-status-standby']
-              }`}
+                }`}
             >
               {member.status}
             </span>
@@ -176,14 +178,6 @@ export default function GlobalStatusBar() {
             tooltip={{ formatter: (value) => `${value}%` }}
           />
         </div>
-        <Button
-          type="link"
-          size="small"
-          className={styles['global-status-bar-control-card-reset']}
-          onClick={resetTheme}
-        >
-          恢复默认设置
-        </Button>
       </div>
       <div className={styles['global-status-bar-control-card']}>
         <div className={styles['global-status-bar-control-card-head']}>
@@ -205,6 +199,28 @@ export default function GlobalStatusBar() {
           0% 为完全透明无模糊，100% 为完整毛玻璃效果。
         </p>
       </div>
+
+      {/* 恢复默认设置作用于整个控制面板，独立放底部，避免被误认为只重置亮度 */}
+      <div className={styles['global-status-bar-control-footer']}>
+        <Button
+          type="link"
+          size="small"
+          icon={<ReloadOutlined />}
+          className={styles['global-status-bar-control-footer-reset']}
+          onClick={resetTheme}
+        >
+          恢复默认设置
+        </Button>
+        <span className={styles['global-status-bar-control-footer-note']}>
+          重置外观、亮度与毛玻璃强度
+        </span>
+      </div>
+    </div>
+  )
+
+  const userPopover = (
+    <div className={styles['global-status-bar-user-popover']}>
+      <UserCard name={displayName} role={roleText} />
     </div>
   )
 
@@ -222,44 +238,81 @@ export default function GlobalStatusBar() {
           <span className={styles['global-status-bar-brand-name']}>卫辉数侦战略平台</span>
         </div>
 
-        <Popover content={dutyCard} trigger="click" placement="bottomLeft" arrow={false}>
-          <button
-            className={styles['global-status-bar-duty-trigger']}
-            type="button"
-            aria-label="值班人员"
+        <Tooltip title="查看今日值班人员" placement="bottom">
+          <Popover 
+            content={dutyCard} 
+            trigger="click" 
+            placement="bottomLeft" 
+            arrow
           >
-            <UserOutlined />
-            <span className={styles['global-status-bar-duty-trigger-label']}>值班人员</span>
-          </button>
-        </Popover>
+            <button
+              className={styles['global-status-bar-duty-trigger']}
+              type="button"
+              aria-label="值班人员"
+            >
+              <UserOutlined />
+              <span className={styles['global-status-bar-duty-trigger-label']}>值班人员</span>
+            </button>
+          </Popover>
+        </Tooltip>
       </div>
 
       <div className={styles['global-status-bar-right']}>
-        <button className={styles['global-status-bar-action']} type="button" aria-label="搜索">
-          <SearchOutlined />
-        </button>
-        <Popover content={controlCenter} trigger="click" placement="bottomRight" arrow={false}>
+        {/* 一键整理：先完成样式与入口，具体整理能力后续接入 */}
+        <Tooltip title="一键整理桌面" placement="bottom">
           <button
-            className={styles['global-status-bar-action']}
+            // className={styles['global-status-bar-tidy']}
+            className={styles['global-status-bar-duty-trigger']}
             type="button"
-            aria-label="控制中心"
+            aria-label="一键整理"
           >
-            <SlidersOutlined />
+            <ToolOutlined />
+            <span className={styles['global-status-bar-trigger-label']}>一键整理</span>
           </button>
-        </Popover>
+        </Tooltip>
+
+        <Tooltip title="搜索" placement="bottom">
+          <button className={styles['global-status-bar-action']} type="button" aria-label="搜索">
+            <SearchOutlined />
+          </button>
+        </Tooltip>
+
+        <Tooltip title="控制中心" placement="bottom">
+          <Popover 
+            content={controlCenter} 
+            trigger="click" 
+            placement="bottomRight" 
+            arrow
+          >
+            <button
+              className={styles['global-status-bar-action']}
+              type="button"
+              aria-label="控制中心"
+            >
+              <SlidersOutlined />
+            </button>
+          </Popover>
+        </Tooltip>
 
         <span className={styles['global-status-bar-divider']} aria-hidden="true" />
 
-        <Tooltip title={`${displayName} · ${roleText}`} placement="bottom">
-          <div className={styles['global-status-bar-user']}>
-            <span className={styles['global-status-bar-user-avatar']} aria-hidden="true">
-              <UserOutlined />
-            </span>
-            <span className={styles['global-status-bar-user-meta']}>
-              <span className={styles['global-status-bar-user-name']}>{displayName}</span>
-              <span className={styles['global-status-bar-user-role']}>{roleText}</span>
-            </span>
-          </div>
+        <Tooltip title="用户信息" placement="bottom">
+          <Popover 
+            content={userPopover} 
+            trigger="click" 
+            placement="bottomRight" 
+            arrow
+          >
+            <div className={styles['global-status-bar-user']} role="button" tabIndex={0}>
+              <span className={styles['global-status-bar-user-avatar']} aria-hidden="true">
+                <UserOutlined />
+              </span>
+              <span className={styles['global-status-bar-user-meta']}>
+                <span className={styles['global-status-bar-user-name']}>{displayName}</span>
+                <span className={styles['global-status-bar-user-role']}>{roleText}</span>
+              </span>
+            </div>
+          </Popover>
         </Tooltip>
       </div>
     </header>

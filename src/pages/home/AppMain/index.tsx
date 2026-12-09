@@ -1,18 +1,18 @@
 import { useHome } from '@/context/home'
 import styles from './index.module.less'
 import InitialApp from '@/components/InitialApp'
-import UserCard from './UserCard'
+// import UserCard from './UserCard'
 import DateCard from './DateCard'
 import Notification from './Notification'
 import { Spin } from 'antd'
 import DesktopIcons from './DesktopIcons'
-import { readSession } from '@/utils/session'
+// import { readSession } from '@/utils/session'
 
 
 
 function AppMain() {
   const { appListLoading } = useHome()
-  const session = readSession()
+  // const session = readSession()
 
   return (
     <Spin 
@@ -26,10 +26,10 @@ function AppMain() {
       <InitialApp />
 
       <div className={styles['app-main-widgets']}>
-        <UserCard
+        {/* <UserCard
           name={session?.account}
           role={session ? `${session.roleName} · Web Desktop` : undefined}
-        />
+        /> */}
         <DateCard />
         <Notification />
       </div>
