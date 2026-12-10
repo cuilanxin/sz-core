@@ -30,13 +30,22 @@ const mockList: AppListItem[] = [
     destopIcon: true,
     taskbarIcon: true,
   },
-   {
+  {
     appId: 'trash',
     appName: '废纸篓',
     tabBarIndex: 2,
     x: 0,
     y: 100,
     destopIcon: false,
+    taskbarIcon: true,
+  },
+  {
+    appId: 'appManage',
+    appName: '应用管理',
+    tabBarIndex: 3,
+    x: 0,
+    y: 200,
+    destopIcon: true,
     taskbarIcon: true,
   }
 ]
