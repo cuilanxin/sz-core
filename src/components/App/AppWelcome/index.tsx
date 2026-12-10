@@ -13,14 +13,13 @@ import { useHome } from '@/context/home';
 
 function AppWelcome(props: AppComponentProps) {
   const {
-    appId,
-    appName,
-    icon,
-    color,
+    appConfig,
+    appStatus,
     index,
   } = props;
-  const { openApp, appStatus, closeApp } = useHome();
-  const { open, isMin, isMax, x, y, width, height } = appStatus[appId] || {}
+  const { openApp, closeApp } = useHome();
+  const { appId, appName, icon, color, } = appConfig;
+  const { open, isMin, isMax, x, y, width, height } = appStatus || {}
   const { isDark, toggleMode, brightness, glassStrength } = useTheme()
 
 

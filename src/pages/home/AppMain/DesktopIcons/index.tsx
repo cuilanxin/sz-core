@@ -5,24 +5,20 @@ import styles from './index.module.less'
 
 
 function DesktopIcons() {
-  const { appList } = useHome()
+  const { appStatusList } = useHome()
 
   return (
     <div className={styles['desktop-icons']} aria-label="桌面图标">
-      {appList.map((item, index) => {
-        if  (!item?.destopIcon) return null;
-        const appItem = appConfigs[item.appId]
-        const prefix = appItem ? '' : '未知应用：';
-        const { appId, appName, icon, color,  } = appItem || { };
-        const AppComponent = appItem?.component || AppUnknow
+      {appStatusList.map((appStatus, index) => {
+        if  (!appStatus?.destopIcon) return null;
+        const appConfig = appConfigs[appStatus.appId] || appStatus
+        const AppComponent = appConfig?.component || AppUnknow
 
         return (
           <AppComponent
-            appId={appId}
-            key={appId}
-            appName={prefix + appName}
-            icon={icon}
-            color={color!}
+            appConfig={appConfig}
+            appStatus={appStatus}
+            key={appStatus.appId}
             index={index}
           />
         )

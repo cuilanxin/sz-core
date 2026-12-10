@@ -14,18 +14,22 @@ import {
   DeleteOutlined,
   SmileOutlined
 } from '@ant-design/icons'
-import type { DesktopIconProps } from "../DesktopIcon"
 import AppSettings from "./AppSettings"
 import AppWelcome from "./AppWelcome"
+import type { AppStatus } from "@/context/home/useAppConfig"
 
-export interface AppComponentProps extends DesktopIconProps { }
+export interface AppComponentProps {
+  appConfig: AppConfig,
+  appStatus: AppStatus;
+  index: number;
+}
 
 
 export interface AppConfig {
   // placement
   appId: string
   appName: string
-  icon: ReactNode
+  icon?: ReactNode
   color?: string
   gradient?: string
   component?: (props: AppComponentProps) => React.JSX.Element

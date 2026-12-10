@@ -11,14 +11,13 @@ import { useHome } from '@/context/home';
 
 function AppSettings(props: AppComponentProps) {
   const {
-    appId,
-    appName,
-    icon,
-    color,
+    appConfig,
+    appStatus,
     index,
   } = props;
-  const { openApp, appStatus, updateAppStatus, closeApp } = useHome();
-  const { open, isMin, isMax, x, y, width, height } = appStatus[appId] || {}
+  const { openApp, updateAppStatus, closeApp } = useHome();
+  const { appId, appName, icon, color } = appConfig;
+  const { open, isMin, isMax, x, y, width, height } = appStatus || {}
 
   // useEffect(() => {
   //   updateAppStatus(appId, {x, y})

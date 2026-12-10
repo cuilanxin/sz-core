@@ -1,18 +1,22 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { AppListItem } from './useGetAppList'
 // import { appConfigs } from '@/components/App/app-config';
 
 
 export class AppStatus {
   public appName: string
   public appId: string
-  public open: boolean
-  public isMin: boolean
-  public isMax: boolean
+  public open?: boolean
+  public isMin?: boolean
+  public isMax?: boolean
   public x: React.CSSProperties['left']
   public y: React.CSSProperties['top']
-  public width: React.CSSProperties['width']
-  public height: React.CSSProperties['height']
-  public index: number;
+  public width?: React.CSSProperties['width']
+  public height?: React.CSSProperties['height']
+  public tabBarIndex: number;
+  public destopIcon: boolean;
+  public taskbarIcon: boolean;
+
   constructor(
     params: {
       appName: string,
@@ -24,10 +28,25 @@ export class AppStatus {
       y: React.CSSProperties['top'],
       width: React.CSSProperties['width'],
       height: React.CSSProperties['height'],
-      index: number,
+      tabBarIndex: number,
+      destopIcon: boolean,
+      taskbarIcon: boolean
     }
   ) {
-    const { appName, appId, open, isMin, isMax, x, y, width, height, index } = params;
+    const { 
+      destopIcon, 
+      taskbarIcon, 
+      tabBarIndex,
+      appName, 
+      appId, 
+      open, 
+      isMin, 
+      isMax, 
+      x, 
+      y, 
+      width, 
+      height, 
+    } = params;
     this.appName = appName;
     this.appId = appId;
     this.open = open || false;
@@ -37,12 +56,14 @@ export class AppStatus {
     this.y = y;
     this.width = width;
     this.height = height;
-    this.index = index;
+    this.tabBarIndex = tabBarIndex;
+    this.destopIcon = destopIcon
+    this.taskbarIcon = taskbarIcon
   }
 
-  getCenterCoordinate() {
+  // private getCenterCoordinate() {
 
-  }
+  // }
 }
 
 
@@ -50,32 +71,36 @@ export interface useAppConfigReturn {
   openApp: (id: string) => void
   closeApp: (id: string) => void
   updateAppStatus: (id: string, appParams: Partial<AppStatus>) => void
-  appStatus: Record<string, AppStatus | null>
+  appStatusList: AppStatus[]
 }
 
 
+function useAppConfig(appList: AppListItem[]): useAppConfigReturn {
+  const [appStatusList, setAppStatusList] = useState<useAppConfigReturn['appStatusList']>(Array<AppStatus>)
 
-function useAppConfig(): useAppConfigReturn {
-  const [appStatus, setAppStatus] = useState<useAppConfigReturn['appStatus']>({})
+  useEffect(() => {
+    if(!appList?.length && appStatusList?.length) {
+      setAppStatusList([])
+      return;
+    }
 
+    const sortAppList = appList.sort((a,b) => a.tabBarIndex - b.tabBarIndex);
+    setAppStatusList(sortAppList)
+  }, [appList])
+  
   const closeApp: useAppConfigReturn['closeApp'] = (appId) => {
-    const { [appId]: _, ...reset } = appStatus;
-    setAppStatus(reset)
-    // setAppStatus({
-    //   ...appStatus,
-    //   [appId]: null,
-    // })
+    updateAppStatus(appId, { open: false })
   }
 
   const updateAppStatus: useAppConfigReturn['updateAppStatus'] = (appId, appParams) => {
-    setAppStatus({
-      ...appStatus,
-      [appId]: Object.assign<AppStatus, Partial<AppStatus>>(
-        // @ts-ignore
-        appStatus[appId] || {},
-        appParams
-      )
+    const list = appStatusList.map(status => {
+      if(status.appId === appId) {
+        return Object.assign(status, appParams)
+      }
+      return  status
     })
+
+    setAppStatusList(list)
   }
 
   const openApp: useAppConfigReturn['openApp'] = (appId) => {
@@ -90,7 +115,7 @@ function useAppConfig(): useAppConfigReturn {
     openApp, 
     closeApp, 
     updateAppStatus, 
-    appStatus
+    appStatusList
   }
 }
 

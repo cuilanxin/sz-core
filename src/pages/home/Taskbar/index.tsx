@@ -23,31 +23,9 @@ import {
 import { useTheme } from '@/context/ThemeContext'
 import styles from './Taskbar.module.less'
 import { useHome } from '@/context/home'
-import { appConfigs } from '@/components/App/app-config'
+import { appConfigs, type AppConfig } from '@/components/App/app-config'
 import type { AppListItem } from '@/context/home/useGetAppList'
-
-
-interface DockApp {
-  id: string
-  name: string
-  icon: ReactNode
-  gradient: string
-}
-
-const DOCK_APPS: DockApp[] = [
-  { id: 'finder', name: '访达', icon: <SmileOutlined />, gradient: 'linear-gradient(145deg, #4aa8ff, #0a63d9)' },
-  { id: 'safari', name: 'Safari 浏览器', icon: <CompassOutlined />, gradient: 'linear-gradient(145deg, #5ac8fa, #0a84ff)' },
-  { id: 'messages', name: '信息', icon: <MessageOutlined />, gradient: 'linear-gradient(145deg, #6ff08a, #1fbf4d)' },
-  { id: 'mail', name: '邮件', icon: <MailOutlined />, gradient: 'linear-gradient(145deg, #69b7ff, #1269e8)' },
-  { id: 'photos', name: '照片', icon: <PictureOutlined />, gradient: 'linear-gradient(145deg, #ff8bd1, #ff375f 55%, #ff9f0a)' },
-  { id: 'music', name: '音乐', icon: <PlayCircleFilled />, gradient: 'linear-gradient(145deg, #ff6f9c, #fa1e5b)' },
-  { id: 'calendar', name: '日历', icon: <CalendarOutlined />, gradient: 'linear-gradient(145deg, #ffffff, #e9e9ed)' },
-  { id: 'notes', name: '备忘录', icon: <FileTextOutlined />, gradient: 'linear-gradient(145deg, #ffe27a, #ffc107)' },
-  { id: 'terminal', name: '终端', icon: <CodeOutlined />, gradient: 'linear-gradient(145deg, #4a4a4f, #1c1c1e)' },
-  { id: 'settings', name: '系统设置', icon: <SettingOutlined />, gradient: 'linear-gradient(145deg, #b0b0b8, #6e6e73)' },
-]
-
-
+import type { AppStatus } from '@/context/home/useAppConfig'
 
 
 interface DockGeometry {
@@ -93,15 +71,16 @@ function readGeometry(dock: HTMLElement, restriction: Restriction): DockGeometry
 }
 
 function DockButton(props: {
-  app: AppListItem
+  appConfig: AppConfig
+  appStatus: AppStatus
   isDark: boolean
   scale: number
   isFocused: boolean
 }) {
-  const { app, isDark, scale, isFocused, } = props
-  const { openApp, appStatus } = useHome()
-  const appItem = appConfigs[app.appId]
-
+  const { appConfig, isDark, scale, isFocused, } = props
+  const { openApp, appStatusList } = useHome()
+  const { appId, appName, icon, gradient } = appConfig;
+  const isActive = appStatusList?.some(appStatus => appStatus.appId === appId && appStatus.open)
 
   return (
     <div
@@ -110,33 +89,33 @@ function DockButton(props: {
       style={{ '--dock-slot-scale': scale } as CSSProperties}
     >
       <span className={styles.taskbarDockLabel} aria-hidden="true">
-        {appItem.appName}
+        {appName}
       </span>
       <button
         type="button"
         data-dock-item
         className={[
           styles.taskbarDockItem,
-          appStatus[appItem.appId]?.open && styles.taskbarActive
+          isActive && styles.taskbarActive
         ].filter(Boolean).join(' ')}
-        onClick={() => openApp(appItem.appId)}
-        aria-label={appItem.appName}
+        onClick={() => openApp(appId)}
+        aria-label={appName}
         style={
           {
             '--dock-scale': scale,
-            '--app-gradient': appItem.gradient,
+            '--app-gradient': gradient,
           } as CSSProperties
         }
       >
         <span
           className={[
             styles.taskbarDockItemIcon,
-            appItem.appId === 'calendar'
+            appId === 'calendar'
             && isDark
             && styles.taskbarInverted,
           ].filter(Boolean).join(' ')}
         >
-          {appItem.icon}
+          {icon}
         </span>
       </button>
     </div>
@@ -145,7 +124,7 @@ function DockButton(props: {
 
 function Taskbar() {
   const { isDark } = useTheme()
-  const { appList } = useHome()
+  const { appStatusList } = useHome()
   const dockRef = useRef<HTMLDivElement>(null)
   const geometryRef = useRef<DockGeometry | null>(null)
   const [scales, setScales] = useState<number[]>([])
@@ -168,7 +147,7 @@ function Taskbar() {
     if (!dock) return
     const MAX_SCALE = 1.5
     const SEPARATOR_WIDTH = 1
-    const SLOT_COUNT = appList?.filter(app => app.taskbarIcon).length + 1
+    const SLOT_COUNT = appStatusList?.filter(app => app.taskbarIcon).length + 1
     const restriction = {
       MAX_SCALE,
       SEPARATOR_WIDTH,
@@ -219,14 +198,19 @@ function Taskbar() {
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
-        {appList.map((app, index) => {
-          if (!app?.taskbarIcon) return
+        {appStatusList.map((appStatus, index) => {
+          if (!appStatus?.taskbarIcon) return
+          const appConfig = appConfigs[appStatus.appId];
 
           return (
-            <Fragment key={app.appId}>
-              {app.appId === 'trash' && <span className={styles.taskbarDockSeparator} aria-hidden="true" />}
+            <Fragment key={appStatus.appId}>
+              {appStatus.appId === 'trash' && (
+                <span className={styles.taskbarDockSeparator} aria-hidden="true" />
+              )}
+
               <DockButton
-                app={app}
+                appConfig={appConfig}
+                appStatus={appStatus}
                 isDark={isDark}
                 scale={scales[index] ?? 1}
                 isFocused={focusedIndex === index}

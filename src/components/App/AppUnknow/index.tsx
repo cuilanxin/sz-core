@@ -1,31 +1,36 @@
 import DesktopIcon from '@/components/DesktopIcon'
-import styles from './index.module.less'
+// import styles from './index.module.less'
 import React from 'react'
 import type { AppComponentProps } from '../app-config';
-import { useHome } from '@/context/home';
+// import { useHome } from '@/context/home';
+import { RobotFilled } from '@ant-design/icons';
+import { message } from 'antd';
 
 
 
 
 function AppUnknow(props: AppComponentProps) {
-  const { 
-    appId, 
-    appName, 
-    icon, 
-    color, 
-    index,  
+  const {
+    appConfig,
+    appStatus,
+    index
   } = props;
-  const { openApp } = useHome();
-  
+  const { appId, appName } = appConfig || { }
+  // const { appId, appName } = appStatus || {}
+  // const { openApp } = useHome();
+  const prefix = '未知应用：';
+
   return (
     <React.Fragment>
       <DesktopIcon
         appId={appId}
-        appName={appName}
-        icon={icon}
-        color={color!}
+        appName={prefix + (appName || '')}
+        icon={<RobotFilled />}
+        color='#8e8e93'
         index={index}
-        onClick={() => openApp(appId)}
+        onDoubleClick={() => {
+          message.warning('请联系管理员。应用id：' + appId)
+        }}
       />
     </React.Fragment>
   )

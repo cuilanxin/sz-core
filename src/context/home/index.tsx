@@ -5,7 +5,7 @@ import type { useAppConfigReturn } from './useAppConfig';
 
 
 
-interface HomeContextValue extends UseGetAppListReturn, useAppConfigReturn{
+interface HomeContextValue extends Omit<UseGetAppListReturn, 'appList'>, useAppConfigReturn{
 
 }
 
@@ -14,12 +14,12 @@ const HomeContext = createContext<HomeContextValue | null>(null)
 
 export function HomeProvider({ children }: { children: ReactNode }) {
   const { appList, appListLoading, getAppList } = useGetAppList();
-  const { openApp, closeApp, updateAppStatus, appStatus } = useAppConfig()
+  const { openApp, closeApp, updateAppStatus, appStatusList } = useAppConfig(appList)
 
   
   const value: HomeContextValue = {
-    appList, appListLoading, getAppList,
-    openApp, closeApp, updateAppStatus, appStatus
+    appListLoading, getAppList,
+    openApp, closeApp, updateAppStatus, appStatusList
   }
 
   return (
