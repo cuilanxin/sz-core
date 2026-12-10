@@ -7,17 +7,49 @@
   flex-direction: column;
   min-width: 360px;
   min-height: 220px;
-  overflow: hidden;
-  border: 1px solid var(--glass-border-mixed);
-  border-radius: 16px;
-  background: var(--window-bg-mixed);
-  box-shadow: var(--window-shadow);
-  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
-  backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
   --wc-opacity: 0;
 
   &:hover {
     --wc-opacity: 1;
+  }
+
+  // 外壳的视觉已移入 shell（动画内部），这里不再提前透明。
+  &-closing {
+    pointer-events: none;
+
+    .app-modal-handle {
+      display: none;
+    }
+  }
+
+  // 窗口外壳：放在动画组件内部，随内容一起被裁切或收束。
+  &-shell {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--glass-border-mixed);
+    border-radius: 16px;
+    background: var(--window-bg-mixed);
+    box-shadow: var(--window-shadow);
+    -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
+
+    // 碎片动画会复制多份外壳，关闭时关掉毛玻璃避免多份 filter 叠加卡顿。
+    &-flat {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  &-frame {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
   }
 
   &-body {

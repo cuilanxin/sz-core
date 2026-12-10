@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useTheme } from '@/context/ThemeContext'
 import TitleBar, { type TitleBarProps } from './TitleBar'
+import TvPowerOffClose from './TvPowerOffClose'
+import ParticleDriftOutClose from './ParticleDriftOutClose'
 import styles from './index.module.less'
 
 interface AppModalProps extends TitleBarProps {
@@ -88,14 +91,21 @@ function clampRect(rect: Rect): Rect {
 }
 
 function AppModal(props: AppModalProps) {
-  const { open, children, ...titleBarProps } = props
+  const { open, children, onClose, ...titleBarProps } = props
+  const { modalCloseAnimation, tvPowerOffDuration, particleDensity } = useTheme()
   const [rect, setRect] = useState<Rect>(createInitialRect)
+  const [closing, setClosing] = useState(false)
   const rectRef = useRef(rect)
   const interactionRef = useRef<Interaction | null>(null)
 
   useEffect(() => {
     rectRef.current = rect
   }, [rect])
+
+  // 每次重新打开窗口时重置关闭动画状态。
+  useEffect(() => {
+    if (open) setClosing(false)
+  }, [open])
 
   // 状态栏挂载后校正一次初始位置，保证首屏也遵循顶部安全边界。
   useEffect(() => {
@@ -188,6 +198,19 @@ function AppModal(props: AppModalProps) {
     [beginInteraction],
   )
 
+  // none 配置下直接卸载窗口，省去动画带来的渲染开销。
+  const handleCloseRequest = useCallback(() => {
+    if (modalCloseAnimation === 'none') {
+      onClose()
+      return
+    }
+    setClosing(true)
+  }, [modalCloseAnimation, onClose])
+
+  const handleCloseFinished = useCallback(() => {
+    onClose()
+  }, [onClose])
+
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
     const rect = event.currentTarget.getBoundingClientRect()
     event.currentTarget.style.setProperty('--spot-x', `${event.clientX - rect.left}px`)
@@ -199,18 +222,65 @@ function AppModal(props: AppModalProps) {
     event.currentTarget.style.setProperty('--spot-y', '0%')
   }
 
-  if(!open) return null;
+  if (!open) return null
+
+  const rootClassName = [
+    styles['app-modal'],
+    closing ? styles['app-modal-closing'] : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
+  // 外壳放在动画内部：关闭时背景/边框随内容一起裁切或收束，不会提前透明。
+  const windowContent = (
+    <div
+      className={`${styles['app-modal-shell']} ${
+        closing ? styles['app-modal-shell-flat'] : ''
+      }`}
+    >
+      <div className={styles['app-modal-frame']}>
+        <TitleBar
+          {...titleBarProps}
+          onClose={handleCloseRequest}
+          onDragStart={handleTitleDragStart}
+        />
+
+        <div className={styles['app-modal-body']}>{children}</div>
+      </div>
+    </div>
+  )
+
+  let animatedContent: ReactNode = windowContent
+  if (modalCloseAnimation === 'tvPowerOff') {
+    animatedContent = (
+      <TvPowerOffClose
+        active={closing}
+        duration={tvPowerOffDuration}
+        onFinished={handleCloseFinished}
+      >
+        {windowContent}
+      </TvPowerOffClose>
+    )
+  } else if (modalCloseAnimation === 'particleDriftOut') {
+    animatedContent = (
+      <ParticleDriftOutClose
+        active={closing}
+        density={particleDensity}
+        onFinished={handleCloseFinished}
+      >
+        {windowContent}
+      </ParticleDriftOutClose>
+    )
+  }
 
   return (
     <div
       onPointerLeave={onPointerLeave}
       onPointerMove={onPointerMove}
-      className={styles['app-modal']}
+      className={rootClassName}
       style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
     >
-      <TitleBar {...titleBarProps} onDragStart={handleTitleDragStart} />
-
-      <div className={styles['app-modal-body']}>{children}</div>
+      {animatedContent}
 
       {RESIZE_HANDLES.map((direction) => (
         <div

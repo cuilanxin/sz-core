@@ -1,39 +1,38 @@
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   type CSSProperties,
   type HTMLAttributes,
   type ReactNode,
 } from 'react'
-import { theme } from 'antd'
 import styles from './index.module.less'
 
 export interface ParticleDriftOutProps extends HTMLAttributes<HTMLDivElement> {
   /** 是否播放粒子飘散动画。 */
   active?: boolean
-  /** 单个粒子的飘散时长，单位秒。 */
+  /** 单个碎片的飘散时长，单位秒。 */
   duration?: number
   /** 从最右侧到最左侧的延迟跨度，单位秒。 */
   stagger?: number
-  /** 粒子网格列数，右侧列先消失。 */
+  /** 碎片网格列数，右侧列先飘散。 */
   columns?: number
-  /** 粒子网格行数。 */
+  /** 碎片网格行数。 */
   rows?: number
-  /** 粒子颜色，默认取 antd 当前主题主色。 */
-  color?: string
   /** 整段动画结束后回调。 */
   onFinished?: () => void
   children?: ReactNode
 }
 
-interface Particle {
-  left: number
-  top: number
+interface Shard {
+  id: number
+  clipPath: string
   delay: number
   dx: number
   dy: number
-  size: number
+  rotate: number
+  scale: number
 }
 
 function pseudoRandom(seed: number): number {
@@ -43,7 +42,8 @@ function pseudoRandom(seed: number): number {
 
 /**
  * 从右到左化成粒子飘走依次消失：
- * 内容按 clip-path 从右向左裁掉，同时粒子按列从右到左依次飘散。
+ * 把内容切成网格碎片，每片都是内容自身的裁剪副本，
+ * 因此飘走的是 DOM 的像素，而不是额外叠加的装饰粒子。
  */
 export default function ParticleDriftOut({
   active = false,
@@ -51,15 +51,23 @@ export default function ParticleDriftOut({
   stagger = 0.8,
   columns = 12,
   rows = 6,
-  color,
   onFinished,
   className,
   style,
   children,
   ...restProps
 }: ParticleDriftOutProps) {
-  const { token } = theme.useToken()
   const finishedRef = useRef(false)
+  const sourceRef = useRef<HTMLDivElement>(null)
+  const sourceHtmlRef = useRef('')
+
+  // 动画开始前缓存源内容的结构。碎片用 HTML 快照克隆而不是让 React 重新挂载
+  // 多份 children，避免高密度时渲染出上万个节点导致首帧卡顿。
+  useLayoutEffect(() => {
+    if (!active && sourceRef.current) {
+      sourceHtmlRef.current = sourceRef.current.innerHTML
+    }
+  })
 
   const safeDuration = Math.max(0.1, duration)
   const safeStagger = Math.max(0, stagger)
@@ -67,21 +75,25 @@ export default function ParticleDriftOut({
   const safeRows = Math.max(1, Math.floor(rows))
   const totalDuration = safeDuration + safeStagger
 
-  const particles = useMemo<Particle[]>(() => {
+  const shards = useMemo<Shard[]>(() => {
     return Array.from({ length: safeColumns * safeRows }, (_, index) => {
       const column = index % safeColumns
       const row = Math.floor(index / safeColumns)
-      const left = ((column + 0.5) / safeColumns) * 100
-      const top = ((row + 0.5) / safeRows) * 100
-      const rightToLeft = safeColumns === 1 ? 0 : (safeColumns - 1 - column) / (safeColumns - 1)
+      const top = (row / safeRows) * 100
+      const right = ((safeColumns - 1 - column) / safeColumns) * 100
+      const bottom = ((safeRows - 1 - row) / safeRows) * 100
+      const left = (column / safeColumns) * 100
+      const rightToLeft =
+        safeColumns === 1 ? 0 : (safeColumns - 1 - column) / (safeColumns - 1)
 
       return {
-        left,
-        top,
+        id: index,
+        clipPath: `inset(${top}% ${right}% ${bottom}% ${left}%)`,
         delay: rightToLeft * safeStagger,
-        dx: -(42 + pseudoRandom(index + 1) * 88),
-        dy: (pseudoRandom(index + 17) - 0.5) * 44,
-        size: 2 + pseudoRandom(index + 31) * 3,
+        dx: -(36 + pseudoRandom(index + 1) * 84),
+        dy: 24 + pseudoRandom(index + 17) * 86,
+        rotate: (pseudoRandom(index + 53) - 0.5) * 64,
+        scale: 0.45 + pseudoRandom(index + 71) * 0.45,
       }
     })
   }, [safeColumns, safeRows, safeStagger])
@@ -116,31 +128,36 @@ export default function ParticleDriftOut({
     ...style,
     '--particle-drift-out-duration': `${safeDuration}s`,
     '--particle-drift-out-total-duration': `${totalDuration}s`,
-    '--particle-drift-out-color': color ?? token.colorPrimary,
   } as CSSProperties
 
   return (
     <div {...restProps} className={rootClassName} style={rootStyle}>
-      <div className={styles['particle-drift-out-content']}>{children}</div>
+      <div
+        ref={sourceRef}
+        className={styles['particle-drift-out-source']}
+        style={{ visibility: active ? 'hidden' : 'visible' }}
+      >
+        {children}
+      </div>
 
-      <div className={styles['particle-drift-out-particles']} aria-hidden="true">
-        {particles.map((particle, index) => (
-          <span
-            key={index}
-            className={styles['particle-drift-out-particle']}
+      {active &&
+        shards.map((shard) => (
+          <div
+            key={shard.id}
+            className={styles['particle-drift-out-shard']}
             style={
               {
-                '--particle-left': `${particle.left}%`,
-                '--particle-top': `${particle.top}%`,
-                '--particle-delay': `${particle.delay}s`,
-                '--particle-dx': `${particle.dx}px`,
-                '--particle-dy': `${particle.dy}px`,
-                '--particle-size': `${particle.size}px`,
+                clipPath: shard.clipPath,
+                '--shard-delay': `${shard.delay}s`,
+                '--shard-dx': `${shard.dx}px`,
+                '--shard-dy': `${shard.dy}px`,
+                '--shard-rotate': `${shard.rotate}deg`,
+                '--shard-scale': shard.scale,
               } as CSSProperties
             }
+            dangerouslySetInnerHTML={{ __html: sourceHtmlRef.current }}
           />
         ))}
-      </div>
     </div>
   )
 }

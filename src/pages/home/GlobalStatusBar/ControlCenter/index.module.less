@@ -53,6 +53,12 @@
     font-weight: 600;
   }
 
+  &-head-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
   &-value {
     color: var(--text-tertiary);
     font-weight: 500;
@@ -76,10 +82,26 @@
     font-size: 15px;
   }
 
+  &-extra {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--divider);
+  }
+
+  &-extra-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
   &-note {
     margin: 4px 0 0;
     color: var(--text-tertiary);
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.6;
   }
 }
@@ -107,7 +129,7 @@
 
   &-note {
     color: var(--text-tertiary);
-    font-size: 10.5px;
+    font-size: 12px;
     line-height: 1.5;
     text-align: right;
   }

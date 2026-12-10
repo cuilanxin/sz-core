@@ -10,11 +10,21 @@ import {
 import { theme as antdTheme, type ThemeConfig } from 'antd'
 
 export type ThemeMode = 'light' | 'dark'
+/** AppModal 关闭时播放的动画类型；none 表示直接关闭，不播放动画。 */
+export type ModalCloseAnimation = 'none' | 'tvPowerOff' | 'particleDriftOut'
 
 const MODE_KEY = 'mac-desktop-theme-mode'
 const BRIGHTNESS_KEY = 'mac-desktop-brightness'
 const GLASS_STRENGTH_KEY = 'mac-desktop-glass-strength'
+const MODAL_CLOSE_ANIMATION_KEY = 'mac-desktop-modal-close-animation'
+const TV_POWER_OFF_DURATION_KEY = 'mac-desktop-modal-close-tv-duration'
+const PARTICLE_DENSITY_KEY = 'mac-desktop-modal-close-particle-density'
 export const DEFAULT_GLASS_STRENGTH = 100
+export const DEFAULT_MODAL_CLOSE_ANIMATION: ModalCloseAnimation = 'tvPowerOff'
+export const DEFAULT_TV_POWER_OFF_DURATION = 0.8
+export const DEFAULT_PARTICLE_DENSITY = 22
+export const TV_POWER_OFF_DURATION_RANGE = { min: 0.3, max: 2 } as const
+export const PARTICLE_DENSITY_RANGE = { min: 8, max: 30 } as const
 
 /** 主题主色统一出口：antd ConfigProvider 与全局 CSS 变量共用同一组色值。 */
 const PRIMARY_COLORS = {
@@ -26,11 +36,17 @@ interface ThemeContextValue {
   mode: ThemeMode
   brightness: number
   glassStrength: number
+  modalCloseAnimation: ModalCloseAnimation
+  tvPowerOffDuration: number
+  particleDensity: number
   isDark: boolean
   setMode: (mode: ThemeMode) => void
   toggleMode: () => void
   setBrightness: (value: number) => void
   setGlassStrength: (value: number) => void
+  setModalCloseAnimation: (value: ModalCloseAnimation) => void
+  setTvPowerOffDuration: (value: number) => void
+  setParticleDensity: (value: number) => void
   resetTheme: () => void
   antdThemeConfig: ThemeConfig
 }
@@ -52,6 +68,14 @@ function readNumber(key: string, min: number, max: number, fallback: number): nu
   return Number.isFinite(saved) && saved >= min && saved <= max ? saved : fallback
 }
 
+function readModalCloseAnimation(): ModalCloseAnimation {
+  if (typeof window === 'undefined') return DEFAULT_MODAL_CLOSE_ANIMATION
+  const saved = window.localStorage.getItem(MODAL_CLOSE_ANIMATION_KEY)
+  return saved === 'none' || saved === 'tvPowerOff' || saved === 'particleDriftOut'
+    ? saved
+    : DEFAULT_MODAL_CLOSE_ANIMATION
+}
+
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<ThemeMode>(readMode)
   const [brightness, setBrightness] = useState<number>(() =>
@@ -59,6 +83,24 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   )
   const [glassStrength, setGlassStrength] = useState<number>(() =>
     readNumber(GLASS_STRENGTH_KEY, 0, 100, DEFAULT_GLASS_STRENGTH),
+  )
+  const [modalCloseAnimation, setModalCloseAnimation] =
+    useState<ModalCloseAnimation>(readModalCloseAnimation)
+  const [tvPowerOffDuration, setTvPowerOffDuration] = useState<number>(() =>
+    readNumber(
+      TV_POWER_OFF_DURATION_KEY,
+      TV_POWER_OFF_DURATION_RANGE.min,
+      TV_POWER_OFF_DURATION_RANGE.max,
+      DEFAULT_TV_POWER_OFF_DURATION,
+    ),
+  )
+  const [particleDensity, setParticleDensity] = useState<number>(() =>
+    readNumber(
+      PARTICLE_DENSITY_KEY,
+      PARTICLE_DENSITY_RANGE.min,
+      PARTICLE_DENSITY_RANGE.max,
+      DEFAULT_PARTICLE_DENSITY,
+    ),
   )
 
   useEffect(() => {
@@ -84,6 +126,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     window.localStorage.setItem(GLASS_STRENGTH_KEY, String(glassStrength))
   }, [glassStrength])
 
+  useEffect(() => {
+    window.localStorage.setItem(MODAL_CLOSE_ANIMATION_KEY, modalCloseAnimation)
+  }, [modalCloseAnimation])
+
+  useEffect(() => {
+    window.localStorage.setItem(TV_POWER_OFF_DURATION_KEY, String(tvPowerOffDuration))
+  }, [tvPowerOffDuration])
+
+  useEffect(() => {
+    window.localStorage.setItem(PARTICLE_DENSITY_KEY, String(particleDensity))
+  }, [particleDensity])
+
   const toggleMode = useCallback(() => {
     setMode((current) => (current === 'light' ? 'dark' : 'light'))
   }, [])
@@ -92,6 +146,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setMode('light')
     setBrightness(100)
     setGlassStrength(DEFAULT_GLASS_STRENGTH)
+    setModalCloseAnimation(DEFAULT_MODAL_CLOSE_ANIMATION)
+    setTvPowerOffDuration(DEFAULT_TV_POWER_OFF_DURATION)
+    setParticleDensity(DEFAULT_PARTICLE_DENSITY)
   }, [])
 
   const antdThemeConfig = useMemo<ThemeConfig>(
@@ -118,15 +175,31 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       mode,
       brightness,
       glassStrength,
+      modalCloseAnimation,
+      tvPowerOffDuration,
+      particleDensity,
       isDark: mode === 'dark',
       setMode,
       toggleMode,
       setBrightness,
       setGlassStrength,
+      setModalCloseAnimation,
+      setTvPowerOffDuration,
+      setParticleDensity,
       resetTheme,
       antdThemeConfig,
     }),
-    [mode, brightness, glassStrength, toggleMode, resetTheme, antdThemeConfig],
+    [
+      mode,
+      brightness,
+      glassStrength,
+      modalCloseAnimation,
+      tvPowerOffDuration,
+      particleDensity,
+      toggleMode,
+      resetTheme,
+      antdThemeConfig,
+    ],
   )
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

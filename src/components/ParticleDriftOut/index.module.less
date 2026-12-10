@@ -1,88 +1,59 @@
-@keyframes particle-drift-out-content {
+/*
+ * 碎片就是内容自身的裁剪副本：每片只显示网格中的一个小格，
+ * 飘散时移动的是这段 DOM 像素，而不是额外叠加的装饰粒子。
+ */
+@keyframes particle-drift-out-shard {
   0% {
-    clip-path: inset(0 0 0 0);
     opacity: 1;
-    filter: blur(0);
-    transform: translateX(0);
-  }
-
-  100% {
-    clip-path: inset(0 100% 0 0);
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateX(-12px);
-  }
-}
-
-@keyframes particle-drift-out-fly {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) scale(0.3);
-  }
-
-  18% {
-    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
   }
 
   100% {
     opacity: 0;
-    transform: translate(var(--particle-dx), var(--particle-dy)) scale(0.2);
+    transform: translate(var(--shard-dx), var(--shard-dy))
+      rotate(var(--shard-rotate)) scale(var(--shard-scale));
   }
 }
 
 .particle-drift-out {
   --particle-drift-out-duration: 0.9s;
   --particle-drift-out-total-duration: 1.7s;
-  --particle-drift-out-color: #0071e3;
 
   position: relative;
   display: inline-block;
   isolation: isolate;
 
-  &-content {
+  &-source {
     position: relative;
     z-index: 1;
+    width: 100%;
+    height: 100%;
   }
 
-  &-particles {
+  &-shard {
     position: absolute;
     z-index: 2;
     inset: 0;
-    overflow: visible;
+    width: 100%;
+    height: 100%;
     pointer-events: none;
-  }
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+    animation: particle-drift-out-shard var(--particle-drift-out-duration)
+      cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+    animation-delay: var(--shard-delay);
 
-  &-particle {
-    position: absolute;
-    top: var(--particle-top);
-    left: var(--particle-left);
-    width: var(--particle-size);
-    height: var(--particle-size);
-    border-radius: 50%;
-    background: var(--particle-drift-out-color);
-    box-shadow: 0 0 8px var(--particle-drift-out-color);
-    opacity: 0;
-  }
-
-  &-active &-content {
-    animation: particle-drift-out-content var(--particle-drift-out-total-duration) linear forwards;
-  }
-
-  &-active &-particle {
-    animation: particle-drift-out-fly var(--particle-drift-out-duration) ease-out forwards;
-    animation-delay: var(--particle-delay);
+    // 碎片是内容的静态快照，不需要毛玻璃；高密度下多份 filter 会严重掉帧。
+    :global(*) {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .particle-drift-out-active {
-    .particle-drift-out-content {
-      animation: none;
-      opacity: 0;
-    }
-
-    .particle-drift-out-particle {
-      animation: none;
-    }
+  .particle-drift-out-shard {
+    animation: none;
+    opacity: 0;
   }
 }
