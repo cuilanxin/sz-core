@@ -61,6 +61,7 @@ function TitleBar(props: TitleBarProps) {
           <button
             type="button"
             className={`${styles['mac-controls-btn']} ${styles['mac-controls-close']}`}
+            onPointerDown={stopPropagation}
             onClick={onClose}
             aria-label="关闭窗口"
             title="关闭"
@@ -68,6 +69,7 @@ function TitleBar(props: TitleBarProps) {
           <button
             type="button"
             className={`${styles['mac-controls-btn']} ${styles['mac-controls-minimize']}`}
+            onPointerDown={stopPropagation}
             onClick={onMinimize}
             aria-label="最小化窗口"
             title="最小化"
@@ -75,6 +77,7 @@ function TitleBar(props: TitleBarProps) {
           <button
             type="button"
             className={`${styles['mac-controls-btn']} ${styles['mac-controls-zoom']}`}
+            onPointerDown={stopPropagation}
             onClick={onMaximize}
             aria-label="最大化窗口"
             title="最大化"
