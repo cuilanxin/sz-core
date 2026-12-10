@@ -1,9 +1,11 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import useGetAppList, { type UseGetAppListReturn } from './useGetAppList'
+import useAppConfig from './useAppConfig';
+import type { useAppConfigReturn } from './useAppConfig';
 
 
 
-interface HomeContextValue extends UseGetAppListReturn {
+interface HomeContextValue extends UseGetAppListReturn, useAppConfigReturn{
 
 }
 
@@ -12,10 +14,12 @@ const HomeContext = createContext<HomeContextValue | null>(null)
 
 export function HomeProvider({ children }: { children: ReactNode }) {
   const { appList, appListLoading, getAppList } = useGetAppList();
+  const { openApp, closeApp, updateAppStatus, appStatus } = useAppConfig()
 
   
   const value: HomeContextValue = {
     appList, appListLoading, getAppList,
+    openApp, closeApp, updateAppStatus, appStatus
   }
 
   return (

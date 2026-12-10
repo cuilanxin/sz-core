@@ -42,7 +42,6 @@ class AppStatus {
 
 
 interface AppConfigContextValue {
-  activeAppId: string | null
   openApp: (id: string) => void
   closeApp: (id: string) => void
   updateAppStatus: (id: string, appParams: Partial<AppStatus>) => void
@@ -53,11 +52,9 @@ const AppConfigContext = createContext<AppConfigContextValue | null>(null)
 
 
 export function AppConfigProvider({ children }: { children: ReactNode }) {
-  const [activeAppId, setActiveAppId] = useState<string | null>('finder')
   const [appStatus, setAppStatus] = useState<AppConfigContextValue['appStatus']>({})
 
   const closeApp: AppConfigContextValue['closeApp'] = (appId) => {
-    setActiveAppId(null)
     const { [appId]: _, ...reset } = appStatus;
     setAppStatus(reset)
     // setAppStatus({
@@ -67,7 +64,6 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
   }
 
   const updateAppStatus: AppConfigContextValue['updateAppStatus'] = (appId, appParams) => {
-    setActiveAppId(appId)
     setAppStatus({
       ...appStatus,
       [appId]: Object.assign<AppStatus, Partial<AppStatus>>(
@@ -87,7 +83,6 @@ export function AppConfigProvider({ children }: { children: ReactNode }) {
   }
 
   const value: AppConfigContextValue = {
-    activeAppId,
     openApp,
     closeApp,
     updateAppStatus,

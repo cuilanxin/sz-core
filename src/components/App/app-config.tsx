@@ -19,7 +19,9 @@ import AppSettings from "./AppSettings"
 import AppWelcome from "./AppWelcome"
 
 export interface AppComponentProps extends DesktopIconProps { }
-interface AppConfig {
+
+
+export interface AppConfig {
   // placement
   appId: string
   appName: string
@@ -29,7 +31,7 @@ interface AppConfig {
   component?: (props: AppComponentProps) => React.JSX.Element
 }
 
-export const appConfigList: Record<string, AppConfig> = {
+export const appConfigs: Record<string, AppConfig> = {
   welcome: {
     appId: 'welcome',
     appName: '欢迎使用',
@@ -45,6 +47,13 @@ export const appConfigList: Record<string, AppConfig> = {
     color: '#8e8e93',
     gradient: 'linear-gradient(145deg, #b0b0b8, #6e6e73)'
   },
+   trash: {
+    appId: 'trash',
+    appName: '废纸篓',
+    icon: <DeleteOutlined />,
+    gradient: 'linear-gradient(145deg, #d8d8de, #a0a0a8)',
+  },
+
 
   project: {
     appId: 'project',
@@ -62,15 +71,10 @@ export const appConfigList: Record<string, AppConfig> = {
   calendar: { appId: 'calendar', appName: '日历', icon: <CalendarOutlined />, gradient: 'linear-gradient(145deg, #ffffff, #e9e9ed)' },
   notes: { appId: 'notes', appName: '备忘录', icon: <FileTextOutlined />, gradient: 'linear-gradient(145deg, #ffe27a, #ffc107)' },
   terminal: { appId: 'terminal', appName: '终端', icon: <CodeOutlined />, gradient: 'linear-gradient(145deg, #4a4a4f, #1c1c1e)' },
-  trash: {
-    appId: 'trash',
-    appName: '废纸篓',
-    icon: <DeleteOutlined />,
-    gradient: 'linear-gradient(145deg, #d8d8de, #a0a0a8)',
-  }
+ 
 }
 
 
 // export default {
-//   appConfigList
+//   appConfigs
 // };

@@ -1,10 +1,10 @@
 import DesktopIcon from '@/components/DesktopIcon'
 import styles from './index.module.less'
 import React from 'react'
-import { useAppConfig } from '@/context/app-config';
 import type { AppComponentProps } from '../app-config';
 import Settings from './Settings';
 import AppModal from '@/components/AppModal';
+import { useHome } from '@/context/home';
 
 
 
@@ -17,10 +17,13 @@ function AppSettings(props: AppComponentProps) {
     color,
     index,
   } = props;
-  const { activeAppId, openApp, appStatus, closeApp } = useAppConfig();
+  const { openApp, appStatus, updateAppStatus, closeApp } = useHome();
   const { open, isMin, isMax, x, y, width, height } = appStatus[appId] || {}
 
-
+  // useEffect(() => {
+  //   updateAppStatus(appId, {x, y})
+  // }, [appId])
+  
   return (
     <React.Fragment>
       <DesktopIcon
@@ -29,7 +32,6 @@ function AppSettings(props: AppComponentProps) {
         icon={icon}
         color={color!}
         index={index}
-        selected={activeAppId === appId}
         onDoubleClick={() => openApp(appId)}
       />
 

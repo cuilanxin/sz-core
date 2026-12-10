@@ -1,8 +1,8 @@
 import DesktopIcon from '@/components/DesktopIcon'
 import styles from './index.module.less'
 import React from 'react'
-import { useAppConfig } from '@/context/app-config';
 import type { AppComponentProps } from '../app-config';
+import { useHome } from '@/context/home';
 
 
 
@@ -15,7 +15,7 @@ function AppUnknow(props: AppComponentProps) {
     color, 
     index,  
   } = props;
-  const { activeAppId, openApp } = useAppConfig();
+  const { openApp } = useHome();
   
   return (
     <React.Fragment>
@@ -25,7 +25,6 @@ function AppUnknow(props: AppComponentProps) {
         icon={icon}
         color={color!}
         index={index}
-        selected={activeAppId === appId}
         onClick={() => openApp(appId)}
       />
     </React.Fragment>

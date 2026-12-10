@@ -20,9 +20,11 @@ import {
   SettingOutlined,
   SmileOutlined,
 } from '@ant-design/icons'
-import { useHome } from '@/context/home'
-import { useTheme } from '../../../context/ThemeContext'
+import { useTheme } from '@/context/ThemeContext'
 import styles from './Taskbar.module.less'
+import { useHome } from '@/context/home'
+import { appConfigs } from '@/components/App/app-config'
+import type { AppListItem } from '@/context/home/useGetAppList'
 
 
 interface DockApp {
@@ -45,16 +47,8 @@ const DOCK_APPS: DockApp[] = [
   { id: 'settings', name: '系统设置', icon: <SettingOutlined />, gradient: 'linear-gradient(145deg, #b0b0b8, #6e6e73)' },
 ]
 
-const TRASH_APP: DockApp = {
-  id: 'trash',
-  name: '废纸篓',
-  icon: <DeleteOutlined />,
-  gradient: 'linear-gradient(145deg, #d8d8de, #a0a0a8)',
-}
 
-const MAX_SCALE = 1.5
-const SEPARATOR_WIDTH = 1
-const SLOT_COUNT = DOCK_APPS.length + 1
+
 
 interface DockGeometry {
   itemSize: number
@@ -63,7 +57,14 @@ interface DockGeometry {
   influenceRadius: number
 }
 
-function readGeometry(dock: HTMLElement): DockGeometry | null {
+interface Restriction {
+  MAX_SCALE: number;
+  SEPARATOR_WIDTH: number;
+  SLOT_COUNT: number;
+}
+
+function readGeometry(dock: HTMLElement, restriction: Restriction): DockGeometry | null {
+  const { SEPARATOR_WIDTH, SLOT_COUNT } = restriction
   const firstItem = dock.querySelector<HTMLElement>('[data-dock-item]')
   if (!firstItem) return null
 
@@ -91,19 +92,16 @@ function readGeometry(dock: HTMLElement): DockGeometry | null {
   }
 }
 
-function DockButton({
-  app,
-  isDark,
-  scale,
-  isFocused,
-}: {
-  app: DockApp
+function DockButton(props: {
+  app: AppListItem
   isDark: boolean
   scale: number
   isFocused: boolean
 }) {
-  const { activeAppId, openApp } = useHome()
-  const isActive = activeAppId === app.id
+  const { app, isDark, scale, isFocused, } = props
+  const { openApp, appStatus } = useHome()
+  const appItem = appConfigs[app.appId]
+
 
   return (
     <div
@@ -112,25 +110,33 @@ function DockButton({
       style={{ '--dock-slot-scale': scale } as CSSProperties}
     >
       <span className={styles.taskbarDockLabel} aria-hidden="true">
-        {app.name}
+        {appItem.appName}
       </span>
       <button
         type="button"
         data-dock-item
-        className={`${styles.taskbarDockItem}${isActive ? ` ${styles.taskbarActive}` : ''}`}
-        onClick={() => openApp(app.id)}
-        aria-label={app.name}
+        className={[
+          styles.taskbarDockItem,
+          appStatus[appItem.appId]?.open && styles.taskbarActive
+        ].filter(Boolean).join(' ')}
+        onClick={() => openApp(appItem.appId)}
+        aria-label={appItem.appName}
         style={
           {
             '--dock-scale': scale,
-            '--app-gradient': app.gradient,
+            '--app-gradient': appItem.gradient,
           } as CSSProperties
         }
       >
         <span
-          className={`${styles.taskbarDockItemIcon}${app.id === 'calendar' && isDark ? ` ${styles.taskbarInverted}` : ''}`}
+          className={[
+            styles.taskbarDockItemIcon,
+            appItem.appId === 'calendar'
+            && isDark
+            && styles.taskbarInverted,
+          ].filter(Boolean).join(' ')}
         >
-          {app.icon}
+          {appItem.icon}
         </span>
       </button>
     </div>
@@ -139,10 +145,12 @@ function DockButton({
 
 function Taskbar() {
   const { isDark } = useTheme()
+  const { appList } = useHome()
   const dockRef = useRef<HTMLDivElement>(null)
   const geometryRef = useRef<DockGeometry | null>(null)
   const [scales, setScales] = useState<number[]>([])
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
+
 
   // 视口/布局变化时丢弃缓存尺寸，避免响应式切换后计算错乱。
   useEffect(() => {
@@ -158,8 +166,15 @@ function Taskbar() {
   const updateMotion = (clientX: number) => {
     const dock = dockRef.current
     if (!dock) return
-
-    const geometry = geometryRef.current ?? readGeometry(dock)
+    const MAX_SCALE = 1.5
+    const SEPARATOR_WIDTH = 1
+    const SLOT_COUNT = appList?.filter(app => app.taskbarIcon).length + 1
+    const restriction = {
+      MAX_SCALE,
+      SEPARATOR_WIDTH,
+      SLOT_COUNT
+    }
+    const geometry = geometryRef.current ?? readGeometry(dock, restriction)
     if (!geometry) return
     geometryRef.current = geometry
 
@@ -187,7 +202,10 @@ function Taskbar() {
     setFocusedIndex(peakIndex)
   }
 
-  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => updateMotion(event.clientX)
+  const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
+    updateMotion(event.clientX)
+  }
+
   const handleMouseLeave = () => {
     setScales([])
     setFocusedIndex(null)
@@ -201,24 +219,21 @@ function Taskbar() {
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
-        {DOCK_APPS.map((app, index) => (
-          <Fragment key={app.id}>
-            {index === 4 && <span className={styles.taskbarDockSeparator} aria-hidden="true" />}
-            <DockButton
-              app={app}
-              isDark={isDark}
-              scale={scales[index] ?? 1}
-              isFocused={focusedIndex === index}
-            />
-          </Fragment>
-        ))}
-        <span className={styles.taskbarDockSeparator} aria-hidden="true" />
-        <DockButton
-          app={TRASH_APP}
-          isDark={isDark}
-          scale={scales[DOCK_APPS.length] ?? 1}
-          isFocused={focusedIndex === DOCK_APPS.length}
-        />
+        {appList.map((app, index) => {
+          if (!app?.taskbarIcon) return
+
+          return (
+            <Fragment key={app.appId}>
+              {app.appId === 'trash' && <span className={styles.taskbarDockSeparator} aria-hidden="true" />}
+              <DockButton
+                app={app}
+                isDark={isDark}
+                scale={scales[index] ?? 1}
+                isFocused={focusedIndex === index}
+              />
+            </Fragment>
+          )
+        })}
       </div>
     </footer>
   )

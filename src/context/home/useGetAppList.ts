@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
-// import { appConfigList } from '@/components/App/app-config';
+// import { appConfigs } from '@/components/App/app-config';
 
-interface AppListItem {
+export interface AppListItem {
   appId: string;
   appName: string;
   x: React.CSSProperties['left'];
   y: React.CSSProperties['top'];
+  tabBarIndex: number;
   destopIcon: boolean;
   taskbarIcon: boolean;
 }
@@ -16,15 +17,26 @@ const mockList: AppListItem[] = [
     appName: '欢迎使用',
     x: 0,
     y: 0,
+    tabBarIndex: 0,
     destopIcon: true,
     taskbarIcon: true,
   },
   {
     appId: 'settings',
     appName: '系统设置',
+    tabBarIndex: 1,
     x: 0,
     y: 100,
     destopIcon: true,
+    taskbarIcon: true,
+  },
+   {
+    appId: 'trash',
+    appName: '废纸篓',
+    tabBarIndex: 2,
+    x: 0,
+    y: 100,
+    destopIcon: false,
     taskbarIcon: true,
   }
 ]
@@ -47,7 +59,9 @@ function useGetAppList(): UseGetAppListReturn {
     // const close = message.info('app加载中...', 0)
     setAppListLoading(true);
     setTimeout(() => {
-      setAppList(mockList)
+      setAppList(mockList.sort((a,b) => {
+        return Number(a.tabBarIndex || 0) - Number(b.tabBarIndex || 0)
+      }))
       setAppListLoading(false);
       // close()
     }, 800);

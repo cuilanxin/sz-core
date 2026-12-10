@@ -1,12 +1,12 @@
 import DesktopIcon from '@/components/DesktopIcon'
 import styles from './index.module.less'
 import React from 'react'
-import { useAppConfig } from '@/context/app-config';
 import type { AppComponentProps } from '../app-config';
 import AppModal from '@/components/AppModal';
 import { Button, message, Progress, Tag } from 'antd'
 import { CheckCircleFilled, ThunderboltFilled } from '@ant-design/icons'
 import { useTheme } from '@/context/ThemeContext'
+import { useHome } from '@/context/home';
 
 
 
@@ -19,7 +19,7 @@ function AppWelcome(props: AppComponentProps) {
     color,
     index,
   } = props;
-  const { activeAppId, openApp, appStatus, closeApp } = useAppConfig();
+  const { openApp, appStatus, closeApp } = useHome();
   const { open, isMin, isMax, x, y, width, height } = appStatus[appId] || {}
   const { isDark, toggleMode, brightness, glassStrength } = useTheme()
 
@@ -32,7 +32,6 @@ function AppWelcome(props: AppComponentProps) {
         icon={icon}
         color={color!}
         index={index}
-        selected={activeAppId === appId}
         onDoubleClick={() => openApp(appId)}
       />
 

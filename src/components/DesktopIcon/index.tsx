@@ -9,7 +9,6 @@ export interface DesktopIconProps {
   color: string
   /** 默认纵向排列的序号（从 0 开始，左上角起）。 */
   index?: number
-  selected?: boolean
   onClick?: () => void
   onDoubleClick?: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void
 }
@@ -40,7 +39,6 @@ function DesktopIcon(props: DesktopIconProps) {
     icon,
     color,
     index = 0,
-    selected = false,
     onClick,
     onDoubleClick,
   } = props
@@ -108,7 +106,6 @@ function DesktopIcon(props: DesktopIconProps) {
 
   const className = [
     styles.desktopIcon,
-    selected ? styles.desktopIconSelected : '',
     dragging ? styles.desktopIconDragging : '',
   ].filter(Boolean).join(' ')
 
