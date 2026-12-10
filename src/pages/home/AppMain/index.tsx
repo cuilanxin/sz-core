@@ -1,6 +1,5 @@
 import { useHome } from '@/context/home'
 import styles from './index.module.less'
-import InitialApp from '@/components/InitialApp'
 // import UserCard from './UserCard'
 import DateCard from './DateCard'
 import Notification from './Notification'
@@ -22,8 +21,6 @@ function AppMain() {
       className={styles['app-main']}
     >
       <DesktopIcons />
-
-      {/* <InitialApp /> */}
 
       <div className={styles['app-main-widgets']}>
         {/* <UserCard

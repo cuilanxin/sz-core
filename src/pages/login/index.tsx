@@ -7,6 +7,99 @@ import LoginForm from './LoginForm'
 import RolePicker from './RolePicker'
 import { LOGIN_STEP, LoginProvider, useLogin } from '@/context/login'
 
+const items = [
+  [
+    {
+      lineWidth: 2,
+      size: 300,
+      color: [
+        { color: '#ff4d4f', percent: 0 },
+        { color: '#ff7a45', percent: 55 },
+        { color: '#faad14', percent: 100 },
+      ],
+    },
+    {
+      lineWidth: 1.5,
+      size: 120,
+      color: [
+        { color: '#ffffff', percent: 0 },
+        { color: '#69b1ff', percent: 60 },
+        { color: '#1677ff', percent: 100 },
+      ],
+    },
+  ],
+
+  [ // 蓝紫科技：
+    {
+      lineWidth: 2,
+      color: [
+        { color: '#1677ff', percent: 0 },
+        { color: '#722ed1', percent: 45 },
+        { color: '#eb2f96', percent: 100 },
+      ],
+    },
+    { // 红橙警报：
+      lineWidth: 1.5,
+      size: 120,
+      color: [
+        { color: '#ff4d4f', percent: 0 },
+        { color: '#ff7a45', percent: 45 },
+        { color: '#faad14', percent: 100 },
+      ],
+    },
+  ],
+
+  [ // 青绿极光：
+    {
+      lineWidth: 2,
+      color: [
+        { color: '#13c2c2', percent: 0 },
+        { color: '#36cfc9', percent: 40 },
+        { color: '#52c41a', percent: 100 },
+      ],
+    },
+    { // 金紫高级：
+      lineWidth: 1.5,
+      size: 120,
+      color: [
+        { color: '#faad14', percent: 0 },
+        { color: '#b37feb', percent: 45 },
+        { color: '#722ed1', percent: 100 },
+      ],
+    },
+  ],
+
+  [ // 冰蓝白：
+    {
+      lineWidth: 2,
+      color: [
+        { color: '#1677ff', percent: 0 },
+        { color: '#69b1ff', percent: 55 },
+        { color: '#ffffff', percent: 100 },
+      ],
+    },
+  ],
+  [
+    { // 红橙警报：
+      lineWidth: 1.5,
+      size: 200,
+      color: [
+        { color: '#ff4d4f', percent: 0 },
+        { color: '#ff7a45', percent: 45 },
+        { color: '#faad14', percent: 100 },
+      ],
+    },
+    { // 金紫高级：
+      lineWidth: 1.5,
+      size: 200,
+      color: [
+        { color: '#faad14', percent: 0 },
+        { color: '#b37feb', percent: 45 },
+        { color: '#722ed1', percent: 100 },
+      ],
+    },
+  ]
+]
 function Login() {
   const { step } = useLogin()
 
@@ -23,7 +116,7 @@ function Login() {
 
   return (
     <div className={styles['login']}>
-      <BorderBeam duration={5} size={90} lineWidth={2} count={2}>
+      <BorderBeam items={items[4]} duration={5} size={500} lineWidth={2} count={2}>
         <div
           className={styles['login-card']}
           onPointerMove={handleCardPointerMove}

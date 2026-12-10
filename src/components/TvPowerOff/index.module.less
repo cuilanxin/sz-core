@@ -1,0 +1,126 @@
+@keyframes tv-power-off-collapse {
+  0% {
+    transform: scale(1, 1);
+    filter: brightness(1);
+    opacity: 1;
+  }
+
+  68% {
+    transform: scale(1.06, 0.014);
+    filter: brightness(2.4);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(0.82, 0.006);
+    filter: brightness(4);
+    opacity: 0;
+  }
+}
+
+@keyframes tv-power-off-line {
+  0%,
+  58% {
+    opacity: 0;
+    transform: scaleX(0.18);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+
+@keyframes tv-power-off-dot {
+  0%,
+  78% {
+    opacity: 0;
+    transform: scale(0);
+  }
+
+  88% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+.tv-power-off {
+  --tv-power-off-duration: 0.8s;
+  --tv-power-off-highlight: #ffffff;
+
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  overflow: hidden;
+
+  &-stage {
+    position: relative;
+    z-index: 1;
+    transform-origin: center center;
+  }
+
+  &-line {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    right: 6%;
+    left: 6%;
+    height: 2px;
+    margin-top: -1px;
+    border-radius: 999px;
+    background: var(--tv-power-off-highlight);
+    box-shadow: 0 0 18px 2px var(--tv-power-off-highlight);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &-dot {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: var(--tv-power-off-highlight);
+    box-shadow: 0 0 24px 6px var(--tv-power-off-highlight);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &-active {
+    .tv-power-off-stage {
+      animation: tv-power-off-collapse var(--tv-power-off-duration)
+        cubic-bezier(0.55, 0, 0.2, 1) forwards;
+    }
+
+    .tv-power-off-line {
+      animation: tv-power-off-line var(--tv-power-off-duration) ease-in forwards;
+    }
+
+    .tv-power-off-dot {
+      animation: tv-power-off-dot var(--tv-power-off-duration) ease-in forwards;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-power-off-active {
+    .tv-power-off-stage,
+    .tv-power-off-line,
+    .tv-power-off-dot {
+      animation: none;
+    }
+  }
+}

@@ -1,0 +1,88 @@
+@keyframes particle-drift-out-content {
+  0% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+    filter: blur(0);
+    transform: translateX(0);
+  }
+
+  100% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateX(-12px);
+  }
+}
+
+@keyframes particle-drift-out-fly {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+  }
+
+  18% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--particle-dx), var(--particle-dy)) scale(0.2);
+  }
+}
+
+.particle-drift-out {
+  --particle-drift-out-duration: 0.9s;
+  --particle-drift-out-total-duration: 1.7s;
+  --particle-drift-out-color: #0071e3;
+
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+
+  &-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  &-particles {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  &-particle {
+    position: absolute;
+    top: var(--particle-top);
+    left: var(--particle-left);
+    width: var(--particle-size);
+    height: var(--particle-size);
+    border-radius: 50%;
+    background: var(--particle-drift-out-color);
+    box-shadow: 0 0 8px var(--particle-drift-out-color);
+    opacity: 0;
+  }
+
+  &-active &-content {
+    animation: particle-drift-out-content var(--particle-drift-out-total-duration) linear forwards;
+  }
+
+  &-active &-particle {
+    animation: particle-drift-out-fly var(--particle-drift-out-duration) ease-out forwards;
+    animation-delay: var(--particle-delay);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .particle-drift-out-active {
+    .particle-drift-out-content {
+      animation: none;
+      opacity: 0;
+    }
+
+    .particle-drift-out-particle {
+      animation: none;
+    }
+  }
+}
