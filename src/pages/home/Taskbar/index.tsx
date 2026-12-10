@@ -79,7 +79,7 @@ function DockButton(props: {
 }) {
   const { appConfig, isDark, scale, isFocused, } = props
   const { openApp, appStatusList } = useHome()
-  const { appId, appName, icon, gradient } = appConfig;
+  const { appId, appName, icon, color, gradient } = appConfig;
   const isActive = appStatusList?.some(appStatus => appStatus.appId === appId && appStatus.open)
 
   return (
@@ -104,6 +104,7 @@ function DockButton(props: {
           {
             '--dock-scale': scale,
             '--app-gradient': gradient,
+            '--icon-color': color,
           } as CSSProperties
         }
       >
