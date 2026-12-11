@@ -1,4 +1,4 @@
-import { CloseOutlined, MinusOutlined } from '@ant-design/icons'
+import { CloseOutlined, MinusOutlined, SwitcherOutlined } from '@ant-design/icons'
 import type { PointerEvent } from 'react'
 import { APP_MODAL_TYPE } from '../type'
 import styles from './index.module.less'
@@ -8,8 +8,10 @@ import { Tooltip } from 'antd';
 export interface TitleBarProps {
   title: string;
   type?: APP_MODAL_TYPE
+  isMax: boolean;
   onMinimize: () => void
   onMaximize: () => void
+  onRestore: () => void
   onClose: () => void
   /** 按住标题栏拖动窗口时触发（点击控制按钮不会触发）。 */
   onDragStart?: (event: PointerEvent<HTMLDivElement>) => void
@@ -39,7 +41,7 @@ function MaximizeGlyph() {
 
 
 function TitleBar(props: TitleBarProps) {
-  const { type = APP_MODAL_TYPE.WIN, onMinimize, onMaximize, onClose, title, onDragStart } = props
+  const { type = APP_MODAL_TYPE.WIN, isMax, onRestore, onMinimize, onMaximize, onClose, title, onDragStart } = props
 
 
   const stopPropagation = (event: PointerEvent<HTMLButtonElement>) => {
@@ -110,17 +112,18 @@ function TitleBar(props: TitleBarProps) {
             <MinusOutlined />
           </button>
         </Tooltip>
-        
-        <Tooltip placement='bottom' title="最大化">
+
+        <Tooltip placement='bottom' title={isMax ? "最大化" : "还原"}>
           <button
             type="button"
             className={styles['win-controls-btn']}
             onPointerDown={stopPropagation}
-            onClick={onMaximize}
-            aria-label="最大化"
+            onClick={isMax ? onMaximize : onRestore}
+            aria-label={isMax ? "最大化" : "还原"}
           // title="最大化"
           >
-            <MaximizeGlyph />
+            {isMax ? <MaximizeGlyph /> : <SwitcherOutlined />}
+
           </button>
         </Tooltip>
 

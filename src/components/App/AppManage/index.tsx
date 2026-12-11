@@ -5,9 +5,9 @@ import type { AppComponentProps } from '../app-config'
 import ManagePanel from './ManagePanel'
 
 function AppManage({ appConfig, appStatus, index }: AppComponentProps) {
-  const { openApp, closeApp, updateAppStatus } = useHome()
+  const { onRestore, onMaximize, onMinimize, openApp, closeApp, updateAppStatus } = useHome()
   const { appId, appName, icon, color } = appConfig
-  const { x, y } = appStatus
+  const { x, y, isMax } = appStatus
 
 
   return (
@@ -27,8 +27,10 @@ function AppManage({ appConfig, appStatus, index }: AppComponentProps) {
       <AppModal
         open={!!appStatus?.open}
         title={appName}
-        onMinimize={() => {}}
-        onMaximize={() => {}}
+        isMax={isMax!}
+        onMinimize={() => {onMinimize(appId)}}
+        onMaximize={() => {onMaximize(appId)}}
+        onRestore={() => {onRestore(appId)}}
         onClose={() => closeApp(appId)}
       >
         <ManagePanel />

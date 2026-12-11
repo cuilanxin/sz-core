@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { AppListItem } from './useGetAppList'
 // import { appConfigs } from '@/components/App/app-config';
 
@@ -13,8 +13,8 @@ export class AppStatus {
   // public y: React.CSSProperties['top']
   public x?: number
   public y?: number
-  public width?: React.CSSProperties['width']
-  public height?: React.CSSProperties['height']
+  // public width?: React.CSSProperties['width']
+  // public height?: React.CSSProperties['height']
   public tabBarIndex: number;
   public destopIcon: boolean;
   public taskbarIcon: boolean;
@@ -28,26 +28,26 @@ export class AppStatus {
       isMax: boolean,
       x?: number,
       y?: number,
-      width: React.CSSProperties['width'],
-      height: React.CSSProperties['height'],
+      // width: React.CSSProperties['width'],
+      // height: React.CSSProperties['height'],
       tabBarIndex: number,
       destopIcon: boolean,
       taskbarIcon: boolean
     }
   ) {
-    const { 
-      destopIcon, 
-      taskbarIcon, 
+    const {
+      destopIcon,
+      taskbarIcon,
       tabBarIndex,
-      appName, 
-      appId, 
-      open, 
-      isMin, 
-      isMax, 
-      x, 
-      y, 
-      width, 
-      height, 
+      appName,
+      appId,
+      open,
+      isMin,
+      isMax,
+      x,
+      y,
+      // width, 
+      // height, 
     } = params;
     this.appName = appName;
     this.appId = appId;
@@ -56,8 +56,8 @@ export class AppStatus {
     this.isMax = isMax || false;
     this.x = x;
     this.y = y;
-    this.width = width;
-    this.height = height;
+    // this.width = width;
+    // this.height = height;
     this.tabBarIndex = tabBarIndex;
     this.destopIcon = destopIcon
     this.taskbarIcon = taskbarIcon
@@ -71,6 +71,9 @@ export class AppStatus {
 
 export interface useAppConfigReturn {
   openApp: (id: string) => void
+  onMaximize: (id: string) => void
+  onMinimize: (id: string) => void
+  onRestore: (id: string) => void
   closeApp: (id: string) => void
   updateAppStatus: (id: string, appParams: Partial<AppStatus>) => void
   appStatusList: AppStatus[],
@@ -96,57 +99,61 @@ function useAppConfig(appList: AppListItem[]): useAppConfigReturn {
     setAppStatusList(sorted.map((item) => ({ ...item })))
   }, [appList])
 
-  const updateAppStatus = useCallback<useAppConfigReturn['updateAppStatus']>(
-    (appId, appParams) => {
-      // 函数式更新 + 不可变合并：不在旧对象上原地修改。
-      setAppStatusList((current) =>
-        current.map((status) =>
-          status.appId === appId ? { ...status, ...appParams } : status,
-        ),
-      )
-    },
-    [],
-  )
+  const updateAppStatus: useAppConfigReturn['updateAppStatus'] = (appId, appParams) => {
+    // 函数式更新 + 不可变合并：不在旧对象上原地修改。
+    setAppStatusList((current) =>
+      current.map((status) =>
+        status.appId === appId ? { ...status, ...appParams } : status,
+      ),
+    )
+  }
 
-  const closeApp = useCallback<useAppConfigReturn['closeApp']>(
-    (appId) => updateAppStatus(appId, { open: false }),
-    [updateAppStatus],
-  )
+  const closeApp: useAppConfigReturn['closeApp'] = (appId) => {
+    updateAppStatus(appId, { open: false })
+  }
 
-  const openApp = useCallback<useAppConfigReturn['openApp']>(
-    (appId) => updateAppStatus(appId, { open: true, isMin: false }),
-    [updateAppStatus],
-  )
+  const openApp: useAppConfigReturn['openApp'] = (appId) => {
+    updateAppStatus(appId, { open: true, isMin: false });
+  }
 
-  const onTidy = useCallback<useAppConfigReturn['onTidy']>(() => {
+  const onMinimize: useAppConfigReturn['onMinimize'] = (appId) => {
+    updateAppStatus(appId, { isMin: true });
+  }
+
+  const onMaximize: useAppConfigReturn['onMaximize'] = (appId) => {
+    updateAppStatus(appId, { isMax: true });
+  }
+
+  const onRestore: useAppConfigReturn['onRestore'] = (appId) => {
+    updateAppStatus(appId, { isMax: false });
+  }
+
+  const onTidy: useAppConfigReturn['onTidy'] = () => {
     setAppStatusList((current) => current.map(({ x, y, ...rest }) => rest))
-  }, [])
+  }
 
   // 任务栏拖拽换位：把 fromId 移到 toId 所在位置，并按新顺序重排 tabBarIndex。
   // 只在任务栏可见项之间换位；不可见项（如桌面专属应用）保持原位置与索引不动。
-  const reorderDockApp = useCallback<useAppConfigReturn['reorderDockApp']>(
-    (fromId, toId) => {
-      if (fromId === toId) return
-      setAppStatusList((current) => {
-        const fromIndex = current.findIndex((item) => item.appId === fromId)
-        const toIndex = current.findIndex((item) => item.appId === toId)
-        if (fromIndex < 0 || toIndex < 0) return current
+  const reorderDockApp: useAppConfigReturn['reorderDockApp'] = (fromId, toId) => {
+    if (fromId === toId) return
+    setAppStatusList((current) => {
+      const fromIndex = current.findIndex((item) => item.appId === fromId)
+      const toIndex = current.findIndex((item) => item.appId === toId)
+      if (fromIndex < 0 || toIndex < 0) return current
 
-        const next = [...current]
-        const [moved] = next.splice(fromIndex, 1)
-        next.splice(toIndex, 0, moved)
+      const next = [...current]
+      const [moved] = next.splice(fromIndex, 1)
+      next.splice(toIndex, 0, moved)
 
-        // 重新编号：任务栏可见项按新顺序 0..n-1，不可见项保留原 tabBarIndex。
-        let visibleIndex = 0
-        return next.map((item) =>
-          item.taskbarIcon
-            ? { ...item, tabBarIndex: visibleIndex++ }
-            : item,
-        )
-      })
-    },
-    [],
-  )
+      // 重新编号：任务栏可见项按新顺序 0..n-1，不可见项保留原 tabBarIndex。
+      let visibleIndex = 0
+      return next.map((item) =>
+        item.taskbarIcon
+          ? { ...item, tabBarIndex: visibleIndex++ }
+          : item,
+      )
+    })
+  }
 
   return {
     openApp,
@@ -154,6 +161,9 @@ function useAppConfig(appList: AppListItem[]): useAppConfigReturn {
     updateAppStatus,
     onTidy,
     reorderDockApp,
+    onMinimize,
+    onMaximize,
+    onRestore,
     appStatusList,
   }
 }
