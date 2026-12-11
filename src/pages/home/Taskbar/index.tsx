@@ -257,6 +257,7 @@ function Taskbar() {
   }, { alwaysApp: Array<AppStatus>(), conditionalApp: Array<AppStatus>() })
 
   const allList = [...alwaysApp, ...conditionalApp]
+  console.log('cuilanxin allList', allList)
   return (
     <footer className={styles.taskbar} aria-label="程序坞" data-taskbar="">
       <div
@@ -290,7 +291,7 @@ function Taskbar() {
                 onDragEnd={handleDockDragEnd}
               />
 
-              {appStatus.appId === 'trash' && index + 1 < appStatusList.length && (
+              {appStatus.appId === 'trash' && index + 1 < allList.length && (
                 <span className={styles.taskbarDockSeparator} aria-hidden="true" />
               )}
             </Fragment>
