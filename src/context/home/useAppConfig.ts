@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { AppListItem } from './useGetAppList'
 // import { appConfigs } from '@/components/App/app-config';
 
@@ -79,55 +79,53 @@ export interface useAppConfigReturn {
 
 
 function useAppConfig(appList: AppListItem[]): useAppConfigReturn {
-  const [appStatusList, setAppStatusList] = useState<useAppConfigReturn['appStatusList']>(Array<AppStatus>)
+  const [appStatusList, setAppStatusList] = useState<AppStatus[]>([])
 
   useEffect(() => {
-    if(!appList?.length && appStatusList?.length) {
+    if (!appList?.length) {
       setAppStatusList([])
-      return;
+      return
     }
 
-    const sortAppList = appList.sort((a,b) => a.tabBarIndex - b.tabBarIndex);
-    setAppStatusList(sortAppList)
+    // 复制后再排序，避免原地修改上游 appList；
+    // 浅拷贝每一项，切断与 appList 的引用共享，
+    // 防止 updateAppStatus 写回时污染数据源并形成状态互相触发。
+    const sorted = [...appList].sort((a, b) => a.tabBarIndex - b.tabBarIndex)
+    setAppStatusList(sorted.map((item) => ({ ...item })))
   }, [appList])
-  
-  const closeApp: useAppConfigReturn['closeApp'] = (appId) => {
-    updateAppStatus(appId, { open: false })
-  }
 
-  const updateAppStatus: useAppConfigReturn['updateAppStatus'] = (appId, appParams) => {
-    const list = appStatusList.map(status => {
-      if(status.appId === appId) {
-        return Object.assign(status, appParams)
-      }
-      return  status
-    })
+  const updateAppStatus = useCallback<useAppConfigReturn['updateAppStatus']>(
+    (appId, appParams) => {
+      // 函数式更新 + 不可变合并：不在旧对象上原地修改。
+      setAppStatusList((current) =>
+        current.map((status) =>
+          status.appId === appId ? { ...status, ...appParams } : status,
+        ),
+      )
+    },
+    [],
+  )
 
-    setAppStatusList(list)
-  }
+  const closeApp = useCallback<useAppConfigReturn['closeApp']>(
+    (appId) => updateAppStatus(appId, { open: false }),
+    [updateAppStatus],
+  )
 
-  const openApp: useAppConfigReturn['openApp'] = (appId) => {
-    updateAppStatus(
-      appId, {
-      open: true,
-      isMin: false,
-    })
-  }
+  const openApp = useCallback<useAppConfigReturn['openApp']>(
+    (appId) => updateAppStatus(appId, { open: true, isMin: false }),
+    [updateAppStatus],
+  )
 
-  const onTidy = () => {
-     const list = appStatusList.map(({x, y, ...reset}) => {
-      return reset
-    })
-    
-    setAppStatusList(list)
-  }
+  const onTidy = useCallback<useAppConfigReturn['onTidy']>(() => {
+    setAppStatusList((current) => current.map(({ x, y, ...rest }) => rest))
+  }, [])
 
   return {
-    openApp, 
-    closeApp, 
-    updateAppStatus, 
+    openApp,
+    closeApp,
+    updateAppStatus,
     onTidy,
-    appStatusList
+    appStatusList,
   }
 }
 

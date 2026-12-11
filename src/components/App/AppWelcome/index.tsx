@@ -17,7 +17,7 @@ function AppWelcome(props: AppComponentProps) {
     appStatus,
     index,
   } = props;
-  const { openApp, closeApp } = useHome();
+  const { openApp, closeApp, updateAppStatus } = useHome();
   const { appId, appName, icon, color, } = appConfig;
   const { open, isMin, isMax, x, y, width, height } = appStatus || {}
   const { isDark, toggleMode, brightness, glassStrength } = useTheme()
@@ -31,7 +31,10 @@ function AppWelcome(props: AppComponentProps) {
         icon={icon}
         color={color!}
         index={index}
+        x={x}
+        y={y}
         onDoubleClick={() => openApp(appId)}
+        onChangePosition={updateAppStatus}
       />
 
       <AppModal

@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
 import { BASE_Z_INDEX, bringToFront } from '@/utils/zIndex'
 import styles from './index.module.less'
 import { Tooltip } from 'antd'
@@ -12,6 +12,7 @@ export interface DesktopIconProps {
   y?: number
   /** 默认纵向排列的序号（从 0 开始，左上角起）。 */
   index?: number
+  onChangePosition?: (appId: string, position: { x: number, y: number }) => void;
   onClick?: () => void
   onDoubleClick?: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void
 }
@@ -46,16 +47,22 @@ function DesktopIcon(props: DesktopIconProps) {
     y,
     onClick,
     onDoubleClick,
+    onChangePosition
   } = props
-  const [position, setPosition] = useState({
-    x: x ?? 0,
-    y: y ?? index * (ITEM_HEIGHT + ITEM_GAP),
-  })
-  const [dragging, setDragging] = useState(false)
   const [zIndex, setZIndex] = useState(BASE_Z_INDEX)
   const dragRef = useRef<DragState | null>(null)
+  const btnRef = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (dragRef.current?.moved) return;
+    if (!btnRef.current) return;
+    btnRef.current!.style.left = (x ?? 0) + "px";
+    btnRef.current!.style.top = (y ?? index * (ITEM_HEIGHT + ITEM_GAP)) + "px";
+
+  }, [x, y])
 
   const clamp = (value: number, max: number) => Math.max(0, Math.min(value, Math.max(0, max)))
+
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return
@@ -66,8 +73,8 @@ function DesktopIcon(props: DesktopIconProps) {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      originX: position.x,
-      originY: position.y,
+      originX: parseInt(btnRef.current!.style.left),
+      originY: parseInt(btnRef.current!.style.top),
       moved: false,
     }
   }
@@ -82,7 +89,6 @@ function DesktopIcon(props: DesktopIconProps) {
 
     if (!drag.moved) {
       drag.moved = true
-      setDragging(true)
     }
 
     // 边界保护：以整个视口为范围，保证图标始终留在视图内。
@@ -93,10 +99,12 @@ function DesktopIcon(props: DesktopIconProps) {
     const offsetY = hostRect?.top ?? 0
     const maxX = window.innerWidth - ITEM_WIDTH - offsetX
     const maxY = window.innerHeight - ITEM_HEIGHT - offsetY
-    setPosition({
-      x: clamp(drag.originX + dx, maxX),
-      y: clamp(drag.originY + dy, maxY),
-    })
+    btnRef.current!.style.left = clamp(drag.originX + dx, maxX) + "px";
+    btnRef.current!.style.top = clamp(drag.originY + dy, maxY) + "px";
+    // setPosition({
+    //   x: clamp(drag.originX + dx, maxX),
+    //   y: clamp(drag.originY + dy, maxY),
+    // })
   }
 
   const onPointerUp = (event: PointerEvent<HTMLButtonElement>) => {
@@ -106,28 +114,36 @@ function DesktopIcon(props: DesktopIconProps) {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId)
     }
+
+    onChangePosition?.(appId, {
+      x: parseInt(btnRef.current!.style.left),
+      y: parseInt(btnRef.current!.style.top),
+    })
     dragRef.current = null
-    setDragging(false)
 
     if (!drag.moved) onClick?.()
   }
 
   const className = [
     styles.desktopIcon,
-    dragging ? styles.desktopIconDragging : '',
+    dragRef.current?.moved ? styles.desktopIconDragging : '',
   ].filter(Boolean).join(' ')
 
   return (
     <Tooltip title={appName} placement="right">
       <button
         type="button"
+        ref={(ref) => {
+          if (!ref) return
+          ref!.style.left = (x ?? 0) + "px";
+          ref!.style.top = (y ?? index * (ITEM_HEIGHT + ITEM_GAP)) + "px";
+          btnRef.current = ref
+        }}
         data-desktop-icon={appId}
         className={className}
         onDoubleClick={onDoubleClick}
         style={
           {
-            left: position.x,
-            top: position.y,
             zIndex,
             '--icon-color': color,
           } as CSSProperties

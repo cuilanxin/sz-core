@@ -5,6 +5,7 @@ import type { AppComponentProps } from '../app-config';
 // import { useHome } from '@/context/home';
 import { RobotFilled } from '@ant-design/icons';
 import { message } from 'antd';
+import { useHome } from '@/context/home';
 
 
 
@@ -15,6 +16,7 @@ function AppUnknow(props: AppComponentProps) {
     appStatus,
     index
   } = props;
+  const { updateAppStatus } = useHome()
   const { appId, appName } = appConfig || { }
   const { x, y } = appStatus || {}
   // const { openApp } = useHome();
@@ -30,6 +32,7 @@ function AppUnknow(props: AppComponentProps) {
         index={index}
         x={x}
         y={y}
+        onChangePosition={updateAppStatus}
         onDoubleClick={() => {
           message.warning('请联系管理员。应用id：' + appId)
         }}

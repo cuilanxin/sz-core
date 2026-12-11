@@ -29,9 +29,12 @@ function AppSettings(props: AppComponentProps) {
         appId={appId}
         appName={appName}
         icon={icon}
+        x={x}
+        y={y}
         color={color!}
         index={index}
         onDoubleClick={() => openApp(appId)}
+        onChangePosition={updateAppStatus}
       />
 
       <AppModal

@@ -5,9 +5,10 @@ import type { AppComponentProps } from '../app-config'
 import ManagePanel from './ManagePanel'
 
 function AppManage({ appConfig, appStatus, index }: AppComponentProps) {
-  const { openApp, closeApp } = useHome()
+  const { openApp, closeApp, updateAppStatus } = useHome()
   const { appId, appName, icon, color } = appConfig
   const { x, y } = appStatus
+
 
   return (
     <>
@@ -20,6 +21,7 @@ function AppManage({ appConfig, appStatus, index }: AppComponentProps) {
         x={x}
         y={y}
         onDoubleClick={() => openApp(appId)}
+        onChangePosition={updateAppStatus}
       />
 
       <AppModal
