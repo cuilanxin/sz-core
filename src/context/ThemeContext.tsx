@@ -21,8 +21,8 @@ const TV_POWER_OFF_DURATION_KEY = 'mac-desktop-modal-close-tv-duration'
 const PARTICLE_DENSITY_KEY = 'mac-desktop-modal-close-particle-density'
 export const DEFAULT_GLASS_STRENGTH = 100
 export const DEFAULT_MODAL_CLOSE_ANIMATION: ModalCloseAnimation = 'tvPowerOff'
-export const DEFAULT_TV_POWER_OFF_DURATION = 0.8
-export const DEFAULT_PARTICLE_DENSITY = 22
+export const DEFAULT_TV_POWER_OFF_DURATION = 0.6
+export const DEFAULT_PARTICLE_DENSITY = 8
 export const TV_POWER_OFF_DURATION_RANGE = { min: 0.3, max: 2 } as const
 export const PARTICLE_DENSITY_RANGE = { min: 8, max: 30 } as const
 

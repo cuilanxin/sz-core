@@ -56,6 +56,15 @@ const mockList: AppListItem[] = [
     y: 300,
     destopIcon: true,
     taskbarIcon: false,
+  },
+  {
+    appId: 'aiDialogue',
+    appName: 'ai助手',
+    tabBarIndex: 5,
+    x: 0,
+    y: 400,
+    destopIcon: true,
+    taskbarIcon: false,
   }
 ]
 

@@ -5,12 +5,14 @@ import {
   // SmileOutlined,
   DeleteOutlined,
   SmileOutlined,
-  MessageOutlined
+  MessageOutlined,
+  RobotOutlined
 } from '@ant-design/icons'
 import AppManage from "./AppManage"
 import AppSettings from "./AppSettings"
 import AppWelcome from "./AppWelcome"
 import AppFeedback from "./AppFeedback"
+import AppAIDialogue from "./AppAIDialogue"
 import type { AppStatus } from "@/context/home/useAppConfig"
 
 export interface AppComponentProps {
@@ -68,7 +70,14 @@ export const appConfigs: Record<string, AppConfig> = {
     color: '#ff9f0a',
     gradient: 'linear-gradient(145deg, #ffb340, #ff9f0a)',
   },
-
+  aiDialogue: {
+    appId: 'aiDialogue',
+    appName: 'ai助手',
+    component: AppAIDialogue,
+    icon: <RobotOutlined />,
+    color: '#7d7aff',
+    gradient: 'linear-gradient(145deg, #9d9bff, #5b5bd6)',
+  },
 
 
 }

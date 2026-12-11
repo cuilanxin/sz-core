@@ -1,0 +1,246 @@
+.ai-dialogue {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 13px;
+
+  &-sidebar {
+    display: flex;
+    flex: 0 0 210px;
+    flex-direction: column;
+    width: 210px;
+    padding: 20px 14px;
+    border-right: 1px solid var(--divider);
+    background: color-mix(in srgb, var(--card-bg) 55%, transparent);
+  }
+
+  &-new {
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  &-history {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 18px;
+  }
+
+  &-history-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+
+    :global(.anticon) {
+      font-size: 15px;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+    }
+  }
+
+  &-history-active {
+    background: var(--app-primary-color);
+    color: #fff;
+
+    &:hover {
+      background: var(--app-primary-color);
+    }
+  }
+
+  &-sidebar-foot {
+    margin-top: auto;
+    padding-top: 16px;
+    color: var(--text-tertiary);
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  &-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 22px;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  &-header-avatar {
+    display: inline-flex;
+    flex: 0 0 36px;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #7d7aff, #5b5bd6);
+    color: #fff;
+    font-size: 18px;
+  }
+
+  &-header-title {
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &-header-status {
+    margin-top: 2px;
+    color: var(--text-tertiary);
+    font-size: 11px;
+  }
+
+  &-messages {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 0;
+    padding: 22px;
+    overflow-y: auto;
+  }
+
+  &-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 82%;
+  }
+
+  &-message-user {
+    flex-direction: row-reverse;
+    align-self: flex-end;
+  }
+
+  &-avatar {
+    display: inline-flex;
+    flex: 0 0 30px;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+
+  &-message-user &-avatar {
+    background: var(--app-primary-color);
+    color: #fff;
+  }
+
+  &-bubble-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  &-message-user &-bubble-wrap {
+    align-items: flex-end;
+  }
+
+  &-bubble {
+    padding: 10px 14px;
+    border-radius: 4px 14px 14px 14px;
+    background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+    color: var(--text-primary);
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  &-message-user &-bubble {
+    border-radius: 14px 4px 14px 14px;
+    background: var(--app-primary-color);
+    color: #fff;
+  }
+
+  &-time {
+    color: var(--text-tertiary);
+    font-size: 10.5px;
+  }
+
+  &-composer {
+    flex: 0 0 auto;
+    padding: 14px 22px 18px;
+    border-top: 1px solid var(--divider);
+  }
+
+  &-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  &-quick-item {
+    padding: 5px 11px;
+    border: 1px solid var(--divider);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: border-color 0.18s ease, color 0.18s ease;
+
+    &:hover {
+      border-color: var(--app-primary-color);
+      color: var(--app-primary-color);
+    }
+  }
+
+  &-input-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  &-input {
+    flex: 1;
+    border-color: var(--divider);
+    border-radius: 12px;
+
+    :global(.ant-input) {
+      resize: none;
+    }
+  }
+
+  &-send {
+    height: 38px;
+    border-radius: 11px;
+  }
+}
+
+@media (max-width: 640px) {
+  .ai-dialogue {
+    &-sidebar {
+      display: none;
+    }
+
+    &-header,
+    &-messages,
+    &-composer {
+      padding-right: 14px;
+      padding-left: 14px;
+    }
+  }
+}
