@@ -13,8 +13,8 @@ export class AppStatus {
   // public y: React.CSSProperties['top']
   public x?: number
   public y?: number
-  // public width?: React.CSSProperties['width']
-  // public height?: React.CSSProperties['height']
+  /** 窗口尺寸，最大化时用于记录最大化前的可还原矩形。 */
+
   public tabBarIndex: number;
   public destopIcon: boolean;
   public taskbarIcon: boolean;
@@ -28,8 +28,6 @@ export class AppStatus {
       isMax: boolean,
       x?: number,
       y?: number,
-      // width: React.CSSProperties['width'],
-      // height: React.CSSProperties['height'],
       tabBarIndex: number,
       destopIcon: boolean,
       taskbarIcon: boolean
@@ -46,8 +44,6 @@ export class AppStatus {
       isMax,
       x,
       y,
-      // width, 
-      // height, 
     } = params;
     this.appName = appName;
     this.appId = appId;
@@ -56,8 +52,6 @@ export class AppStatus {
     this.isMax = isMax || false;
     this.x = x;
     this.y = y;
-    // this.width = width;
-    // this.height = height;
     this.tabBarIndex = tabBarIndex;
     this.destopIcon = destopIcon
     this.taskbarIcon = taskbarIcon

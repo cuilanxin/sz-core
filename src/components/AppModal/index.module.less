@@ -29,6 +29,23 @@
       opacity 200ms ease-out;
   }
 
+  // 最大化/还原过渡：只对 rect 相关的四个属性加动画。
+  // 该 class 只在切换瞬间挂载，拖拽/缩放期间不存在，避免跟手延迟。
+  &-maximizing {
+    transition:
+      left 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      top 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      width 280ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      height 280ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  // 全屏状态贴边，外壳圆角归零更自然。
+  &-maximized {
+    .app-modal-shell {
+      border-radius: 0;
+    }
+  }
+
   // 外壳的视觉已移入 shell（动画内部），这里不再提前透明。
   &-closing {
     pointer-events: none;

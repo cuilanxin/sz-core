@@ -245,7 +245,7 @@ function Taskbar() {
   }
 
   return (
-    <footer className={styles.taskbar} aria-label="程序坞">
+    <footer className={styles.taskbar} aria-label="程序坞" data-taskbar="">
       <div
         className={styles.taskbarDock}
         ref={dockRef}

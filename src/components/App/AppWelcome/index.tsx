@@ -17,9 +17,9 @@ function AppWelcome(props: AppComponentProps) {
     appStatus,
     index,
   } = props;
-  const { openApp, closeApp, updateAppStatus } = useHome();
+  const { openApp, closeApp, updateAppStatus, onMaximize, onRestore } = useHome();
   const { appId, appName, icon, color, } = appConfig;
-  const { open, isMin, isMax, x, y, width, height } = appStatus || {}
+  const { open, isMax, x, y } = appStatus || {}
   const { isDark, toggleMode, brightness, glassStrength } = useTheme()
 
 
@@ -40,12 +40,10 @@ function AppWelcome(props: AppComponentProps) {
       <AppModal
         open={!!open}
         title={appName}
-        onMinimize={function (): void {
-          throw new Error('Function not implemented.')
-        }}
-        onMaximize={function (): void {
-          throw new Error('Function not implemented.')
-        }}
+        isMax={!!isMax}
+        onMinimize={() => {}}
+        onMaximize={() => onMaximize(appId)}
+        onRestore={() => onRestore(appId)}
         onClose={() => {
           closeApp(appId)
         }}

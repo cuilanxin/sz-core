@@ -1,4 +1,4 @@
-import { CloseOutlined, MinusOutlined, SwitcherOutlined } from '@ant-design/icons'
+import { CloseOutlined, MinusOutlined } from '@ant-design/icons'
 import type { PointerEvent } from 'react'
 import { APP_MODAL_TYPE } from '../type'
 import styles from './index.module.less'
@@ -35,6 +35,22 @@ function MaximizeGlyph() {
         stroke="currentColor"
         strokeWidth="1.4"
       />
+    </svg>
+  )
+}
+
+/** 还原图标：两个叠放的小方框。 */
+function RestoreGlyph() {
+  return (
+    <svg
+      viewBox="0 0 14 14"
+      width="11"
+      height="11"
+      fill="none"
+      aria-hidden="true"
+    >
+      <rect x="2.2" y="4" width="7.4" height="7.4" rx="1.1" stroke="currentColor" strokeWidth="1.3" />
+      <path d="M4.6 3.6V2.7c0-.6.5-1.1 1.1-1.1h5.5c.6 0 1.1.5 1.1 1.1v5.5c0 .6-.5 1.1-1.1 1.1h-.9" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
     </svg>
   )
 }
@@ -81,9 +97,9 @@ function TitleBar(props: TitleBarProps) {
             type="button"
             className={`${styles['mac-controls-btn']} ${styles['mac-controls-zoom']}`}
             onPointerDown={stopPropagation}
-            onClick={onMaximize}
-            aria-label="最大化窗口"
-            title="最大化"
+            onClick={isMax ? onRestore : onMaximize}
+            aria-label={isMax ? "还原窗口" : "最大化窗口"}
+            title={isMax ? "还原" : "最大化"}
           />
         </div>
 
@@ -113,17 +129,15 @@ function TitleBar(props: TitleBarProps) {
           </button>
         </Tooltip>
 
-        <Tooltip placement='bottom' title={isMax ? "最大化" : "还原"}>
+        <Tooltip placement='bottom' title={isMax ? "还原" : "最大化"}>
           <button
             type="button"
             className={styles['win-controls-btn']}
             onPointerDown={stopPropagation}
-            onClick={isMax ? onMaximize : onRestore}
-            aria-label={isMax ? "最大化" : "还原"}
-          // title="最大化"
+            onClick={isMax ? onRestore : onMaximize}
+            aria-label={isMax ? "还原" : "最大化"}
           >
-            {isMax ? <MaximizeGlyph /> : <SwitcherOutlined />}
-
+            {isMax ? <RestoreGlyph /> : <MaximizeGlyph />}
           </button>
         </Tooltip>
 

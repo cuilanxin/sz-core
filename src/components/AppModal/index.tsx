@@ -52,6 +52,8 @@ const RESIZE_HANDLES: ResizeDirection[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se',
 type OpenPhase = 'idle' | 'prepare' | 'animate'
 const OPEN_SCALE = 0.24
 const OPEN_DURATION_MS = 260
+// 最大化/还原的 rect 过渡时长，需与 less 中 .app-modal-maximizing 的 transition 一致。
+const MAX_ANIMATION_MS = 280
 
 /**
  * 顶部安全边界：优先取 GlobalStatusBar 的实际底部；
@@ -105,16 +107,40 @@ function clampRect(rect: Rect): Rect {
   }
 }
 
+/**
+ * 最大化矩形：左右贴视口边缘，上沿贴 GlobalStatusBar，下沿贴 Taskbar。
+ * 状态栏/任务栏尚未挂载时分别回退到 CSS 变量高度和视口底部。
+ */
+function createMaximizedRect(): Rect {
+  const viewportWidth = window.innerWidth
+  const viewportHeight = window.innerHeight
+  const top = getSafeTop()
+
+  const taskbar = document.querySelector<HTMLElement>('[data-taskbar]')
+  const bottom = taskbar ? taskbar.getBoundingClientRect().top : viewportHeight
+
+  return {
+    x: 0,
+    y: top,
+    width: viewportWidth,
+    height: Math.max(MIN_HEIGHT, bottom - top),
+  }
+}
+
 function AppModal(props: AppModalProps) {
-  const { open, children, onClose, ...titleBarProps } = props
+  const { open, children, onClose, isMax, ...titleBarProps } = props
   const { modalCloseAnimation, tvPowerOffDuration, particleDensity } = useTheme()
   const [rect, setRect] = useState<Rect>(createInitialRect)
   const [closing, setClosing] = useState(false)
   const [zIndex, setZIndex] = useState(BASE_Z_INDEX)
   const [openPhase, setOpenPhase] = useState<OpenPhase>('idle')
+  const [maximizing, setMaximizing] = useState(false)
   const rectRef = useRef(rect)
   const interactionRef = useRef<Interaction | null>(null)
   const prevOpenRef = useRef(false)
+  // 最大化前的矩形；isMax 下降沿用它还原位置与尺寸。
+  const restoreRectRef = useRef<Rect | null>(null)
+  const prevIsMaxRef = useRef(!!isMax)
 
   useEffect(() => {
     rectRef.current = rect
@@ -130,6 +156,47 @@ function AppModal(props: AppModalProps) {
     }
     prevOpenRef.current = open
   }, [open])
+
+  // isMax 变化：上升沿记录当前矩形并切到全屏，下降沿还原到记录的矩形。
+  // 先在 layout effect 里挂 maximizing（transition 生效），下一帧再改 rect，
+  // 这样浏览器有一帧旧值 + 一帧新值，才能过渡而不是瞬跳。
+  useLayoutEffect(() => {
+    const nextMax = !!isMax
+    if (nextMax === prevIsMaxRef.current) return
+    prevIsMaxRef.current = nextMax
+
+    if (nextMax) {
+      restoreRectRef.current = { ...rectRef.current }
+    }
+    // 挂 transition（此刻 rect 仍是旧值）
+    setMaximizing(true)
+  }, [isMax])
+
+  // maximizing 打开后，下一帧写入目标 rect，触发 left/top/width/height 过渡。
+  useEffect(() => {
+    if (!maximizing) return
+    let raf2 = 0
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        const target = isMax ? createMaximizedRect() : restoreRectRef.current
+        if (target) setRect(target)
+      })
+    })
+    return () => {
+      cancelAnimationFrame(raf1)
+      cancelAnimationFrame(raf2)
+    }
+  }, [maximizing, isMax])
+
+  // 过渡结束后移除 transition class，并把记录的矩形清掉。
+  useEffect(() => {
+    if (!maximizing) return
+    const timer = window.setTimeout(() => {
+      setMaximizing(false)
+      if (!isMax) restoreRectRef.current = null
+    }, MAX_ANIMATION_MS)
+    return () => window.clearTimeout(timer)
+  }, [maximizing, isMax])
 
   // 准备阶段在下一帧（双 rAF 确保样式已提交）切到动画阶段，触发过渡。
   // 用 layout effect 而非普通 effect，减少一次绘制间隙。
@@ -224,6 +291,8 @@ function AppModal(props: AppModalProps) {
       mode: Interaction['mode'],
       direction?: ResizeDirection,
     ) => {
+      // 最大化状态下不允许拖拽/缩放，避免全屏窗口被拖走或改变尺寸。
+      if (isMax || maximizing) return
       if (event.button !== 0) return
       event.preventDefault()
       const captureEl = event.currentTarget
@@ -240,7 +309,7 @@ function AppModal(props: AppModalProps) {
       }
       document.body.style.userSelect = 'none'
     },
-    [],
+    [isMax, maximizing],
   )
 
   const handleTitleDragStart = useCallback(
@@ -279,6 +348,8 @@ function AppModal(props: AppModalProps) {
     closing ? styles['app-modal-closing'] : '',
     openPhase === 'prepare' ? styles['app-modal-open-prepare'] : '',
     openPhase === 'animate' ? styles['app-modal-open-animate'] : '',
+    maximizing ? styles['app-modal-maximizing'] : '',
+    isMax ? styles['app-modal-maximized'] : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -293,6 +364,7 @@ function AppModal(props: AppModalProps) {
       <div className={styles['app-modal-frame']}>
         <TitleBar
           {...titleBarProps}
+          isMax={!!isMax}
           onClose={handleCloseRequest}
           onDragStart={handleTitleDragStart}
         />
@@ -343,7 +415,7 @@ function AppModal(props: AppModalProps) {
     >
       {animatedContent}
 
-      {RESIZE_HANDLES.map((direction) => (
+      {!isMax && RESIZE_HANDLES.map((direction) => (
         <div
           key={direction}
           className={`${styles['app-modal-handle']} ${styles[`app-modal-handle-${direction}`]}`}
