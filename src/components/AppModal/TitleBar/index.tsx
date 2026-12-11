@@ -2,6 +2,7 @@ import { CloseOutlined, MinusOutlined } from '@ant-design/icons'
 import type { PointerEvent } from 'react'
 import { APP_MODAL_TYPE } from '../type'
 import styles from './index.module.less'
+import { Tooltip } from 'antd';
 
 
 export interface TitleBarProps {
@@ -44,7 +45,7 @@ function TitleBar(props: TitleBarProps) {
   const stopPropagation = (event: PointerEvent<HTMLButtonElement>) => {
     event.stopPropagation()
   }
-  
+
   // 标题栏任意位置（含控制按钮）都允许拖拽窗口，保证窗口被拖出屏幕后仍能抓回。
   // 按钮的 onClick 仍然生效：未移动时是点击，移动后才由 AppModal 判定为拖拽。
   const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
@@ -97,36 +98,44 @@ function TitleBar(props: TitleBarProps) {
       <div className={styles['title-bar-title']}>{title}</div>
 
       <div className={styles['win-controls']}>
-        <button
-          type="button"
-          className={styles['win-controls-btn']}
-          onClick={onMinimize}
-          onPointerDown={stopPropagation}
-          aria-label="最小化"
-          title="最小化"
-        >
-          <MinusOutlined />
-        </button>
-        <button
-          type="button"
-          className={styles['win-controls-btn']}
-          onPointerDown={stopPropagation}
-          onClick={onMaximize}
-          aria-label="最大化"
-          title="最大化"
-        >
-          <MaximizeGlyph />
-        </button>
-        <button
-          type="button"
-          onPointerDown={stopPropagation}
-          className={`${styles['win-controls-btn']} ${styles['win-controls-close']}`}
-          onClick={onClose}
-          aria-label="关闭"
-          title="关闭"
-        >
-          <CloseOutlined />
-        </button>
+        <Tooltip placement='bottom' title="最小化">
+          <button
+            type="button"
+            className={styles['win-controls-btn']}
+            onClick={onMinimize}
+            onPointerDown={stopPropagation}
+            aria-label="最小化"
+          // title="最小化"
+          >
+            <MinusOutlined />
+          </button>
+        </Tooltip>
+        
+        <Tooltip placement='bottom' title="最大化">
+          <button
+            type="button"
+            className={styles['win-controls-btn']}
+            onPointerDown={stopPropagation}
+            onClick={onMaximize}
+            aria-label="最大化"
+          // title="最大化"
+          >
+            <MaximizeGlyph />
+          </button>
+        </Tooltip>
+
+        <Tooltip placement='bottom' title="关闭">
+          <button
+            type="button"
+            onPointerDown={stopPropagation}
+            className={`${styles['win-controls-btn']} ${styles['win-controls-close']}`}
+            onClick={onClose}
+            aria-label="关闭"
+          // title="关闭"
+          >
+            <CloseOutlined />
+          </button>
+        </Tooltip>
       </div>
     </div>
   )
