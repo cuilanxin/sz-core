@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { useTheme } from '@/context/ThemeContext'
+import { BASE_Z_INDEX, bringToFront } from '@/utils/zIndex'
 import TitleBar, { type TitleBarProps } from './TitleBar'
 import TvPowerOffClose from './TvPowerOffClose'
 import ParticleDriftOutClose from './ParticleDriftOutClose'
@@ -95,6 +96,7 @@ function AppModal(props: AppModalProps) {
   const { modalCloseAnimation, tvPowerOffDuration, particleDensity } = useTheme()
   const [rect, setRect] = useState<Rect>(createInitialRect)
   const [closing, setClosing] = useState(false)
+  const [zIndex, setZIndex] = useState(BASE_Z_INDEX)
   const rectRef = useRef(rect)
   const interactionRef = useRef<Interaction | null>(null)
 
@@ -102,9 +104,12 @@ function AppModal(props: AppModalProps) {
     rectRef.current = rect
   }, [rect])
 
-  // 每次重新打开窗口时重置关闭动画状态。
+  // 每次重新打开窗口时重置关闭动画状态，并把窗口置顶。
   useEffect(() => {
-    if (open) setClosing(false)
+    if (open) {
+      setClosing(false)
+      setZIndex(bringToFront())
+    }
   }, [open])
 
   // 状态栏挂载后校正一次初始位置，保证首屏也遵循顶部安全边界。
@@ -277,8 +282,16 @@ function AppModal(props: AppModalProps) {
     <div
       onPointerLeave={onPointerLeave}
       onPointerMove={onPointerMove}
+      // 点击或拖拽窗口任意位置都取新层级，最后操作的窗口排在最上层。
+      onPointerDown={() => setZIndex(bringToFront())}
       className={rootClassName}
-      style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
+      style={{
+        left: rect.x,
+        top: rect.y,
+        width: rect.width,
+        height: rect.height,
+        zIndex,
+      }}
     >
       {animatedContent}
 

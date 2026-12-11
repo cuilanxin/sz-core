@@ -14,12 +14,12 @@ const HomeContext = createContext<HomeContextValue | null>(null)
 
 export function HomeProvider({ children }: { children: ReactNode }) {
   const { appList, appListLoading, getAppList } = useGetAppList();
-  const { openApp, closeApp, updateAppStatus, appStatusList } = useAppConfig(appList)
+  const appConfigRes = useAppConfig(appList)
 
   
   const value: HomeContextValue = {
     appListLoading, getAppList,
-    openApp, closeApp, updateAppStatus, appStatusList
+    ...appConfigRes,
   }
 
   return (

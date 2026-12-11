@@ -27,7 +27,8 @@
   }
 
   &-dragging {
-    z-index: 30;
+    // 层级由 utils/zIndex 在 pointerdown 时统一分配（内联 zIndex），
+    // 这里不再写死，避免覆盖动态层级。
     cursor: grabbing;
     transform: scale(1.08);
     background: var(--hover-bg);

@@ -1,4 +1,5 @@
 import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { BASE_Z_INDEX, bringToFront } from '@/utils/zIndex'
 import styles from './index.module.less'
 import { Tooltip } from 'antd'
 
@@ -7,8 +8,8 @@ export interface DesktopIconProps {
   appName: string
   icon: ReactNode
   color: string
-  x: number;
-  y: number
+  x?: number;
+  y?: number
   /** 默认纵向排列的序号（从 0 开始，左上角起）。 */
   index?: number
   onClick?: () => void
@@ -51,12 +52,15 @@ function DesktopIcon(props: DesktopIconProps) {
     y: y ?? index * (ITEM_HEIGHT + ITEM_GAP),
   })
   const [dragging, setDragging] = useState(false)
+  const [zIndex, setZIndex] = useState(BASE_Z_INDEX)
   const dragRef = useRef<DragState | null>(null)
 
   const clamp = (value: number, max: number) => Math.max(0, Math.min(value, Math.max(0, max)))
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return
+    // 最后按下的图标取新层级，和 AppModal 共用同一套顺序。
+    setZIndex(bringToFront())
     event.currentTarget.setPointerCapture(event.pointerId)
     dragRef.current = {
       pointerId: event.pointerId,
@@ -124,6 +128,7 @@ function DesktopIcon(props: DesktopIconProps) {
           {
             left: position.x,
             top: position.y,
+            zIndex,
             '--icon-color': color,
           } as CSSProperties
         }

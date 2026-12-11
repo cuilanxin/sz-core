@@ -11,8 +11,8 @@ export class AppStatus {
   public isMax?: boolean
   // public x: React.CSSProperties['left']
   // public y: React.CSSProperties['top']
-   public x: number
-  public y: number
+  public x?: number
+  public y?: number
   public width?: React.CSSProperties['width']
   public height?: React.CSSProperties['height']
   public tabBarIndex: number;
@@ -26,8 +26,8 @@ export class AppStatus {
       open: boolean,
       isMin: boolean,
       isMax: boolean,
-      x: number,
-      y: number,
+      x?: number,
+      y?: number,
       width: React.CSSProperties['width'],
       height: React.CSSProperties['height'],
       tabBarIndex: number,
@@ -73,7 +73,8 @@ export interface useAppConfigReturn {
   openApp: (id: string) => void
   closeApp: (id: string) => void
   updateAppStatus: (id: string, appParams: Partial<AppStatus>) => void
-  appStatusList: AppStatus[]
+  appStatusList: AppStatus[],
+  onTidy: () => void;
 }
 
 
@@ -113,10 +114,19 @@ function useAppConfig(appList: AppListItem[]): useAppConfigReturn {
     })
   }
 
+  const onTidy = () => {
+     const list = appStatusList.map(({x, y, ...reset}) => {
+      return reset
+    })
+    
+    setAppStatusList(list)
+  }
+
   return {
     openApp, 
     closeApp, 
     updateAppStatus, 
+    onTidy,
     appStatusList
   }
 }

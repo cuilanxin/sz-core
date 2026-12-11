@@ -16,7 +16,7 @@ function AppUnknow(props: AppComponentProps) {
     index
   } = props;
   const { appId, appName } = appConfig || { }
-  // const { appId, appName } = appStatus || {}
+  const { x, y } = appStatus || {}
   // const { openApp } = useHome();
   const prefix = '未知应用：';
 
@@ -28,6 +28,8 @@ function AppUnknow(props: AppComponentProps) {
         icon={<RobotFilled />}
         color='#8e8e93'
         index={index}
+        x={x}
+        y={y}
         onDoubleClick={() => {
           message.warning('请联系管理员。应用id：' + appId)
         }}
