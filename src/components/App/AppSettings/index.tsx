@@ -27,7 +27,7 @@ function AppSettings(props: AppComponentProps) {
     isMax, isMin, 
     x, y, 
     modalZIndex, iconZindex, 
-    
+    destopIcon
   } = appStatus || {}
 
   // useEffect(() => {
@@ -36,21 +36,23 @@ function AppSettings(props: AppComponentProps) {
   
   return (
     <React.Fragment>
-      <DesktopIcon
-        appId={appId}
-        appName={appName}
-        icon={icon}
-        x={x}
-        y={y}
-        color={color!}
-        index={index}
-        onPointerDown={()=> {
-          setAppIconZindex(appId)
-        }}
-        iconZindex={iconZindex}
-        onDoubleClick={() => openApp(appId)}
-        onChangePosition={updateAppStatus}
-      />
+      {destopIcon && (
+        <DesktopIcon
+          appId={appId}
+          appName={appName}
+          icon={icon}
+          color={color!}
+          index={index}
+          x={x}
+          y={y}
+          onPointerDown={() => {
+            setAppIconZindex(appId)
+          }}
+          iconZindex={iconZindex}
+          onDoubleClick={() => openApp(appId)}
+          onChangePosition={updateAppStatus}
+        />
+      )}
 
       <AppModal
         modalZIndex={modalZIndex}

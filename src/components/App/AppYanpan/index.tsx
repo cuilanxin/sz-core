@@ -23,11 +23,14 @@ function AppYanpan(props: AppComponentProps) {
     appStatus,
     index,
   } = props;
-  // 窗口管理方法：打开/关闭、最小化/最大化/还原、提升窗口层级（与其它应用窗口行为一致）
-  const { openApp, closeApp, onMinimize, onMaximize, onRestore, setModalZIndex } = useHome();
-  const { appId, appName, icon, color } = appConfig;
-  // 窗口状态：open 打开态、isMax/isMin 最大化与最小化、modalZIndex 窗口层级
-  const { open, isMax, isMin, modalZIndex } = appStatus || {}
+  const {
+    onRestore, onMaximize, onMinimize,
+    openApp, closeApp,
+    updateAppStatus,
+    setAppIconZindex,
+  } = useHome()
+  const { appId, appName, icon, color } = appConfig
+  const { x, y, isMax, isMin, modalZIndex, iconZindex, destopIcon } = appStatus
 
   // 服务探测状态：checking 探测中 / ok 可达 / fail 不可达
   const [status, setStatus] = useState<'checking' | 'ok' | 'fail'>('checking')
@@ -54,40 +57,42 @@ function AppYanpan(props: AppComponentProps) {
 
   // 窗口打开时探测；retryTick 变化时重新探测
   useEffect(() => {
-    if (open) probe()
+    if (appStatus?.open) probe()
   }, [open, retryTick, probe])
 
   const retry = () => { setRetryTick((t) => t + 1) }
 
   return (
     <React.Fragment>
-      <DesktopIcon
-        appId={appId}
-        appName={appName}
-        icon={icon}
-        color={color!}
-
-        index={index}
-        onDoubleClick={() => openApp(appId)}
-      />
-
+      {destopIcon && (
+        <DesktopIcon
+          appId={appId}
+          appName={appName}
+          icon={icon}
+          color={color!}
+          index={index}
+          x={x}
+          y={y}
+          onPointerDown={() => {
+            setAppIconZindex(appId)
+          }}
+          iconZindex={iconZindex}
+          onDoubleClick={() => openApp(appId)}
+          onChangePosition={updateAppStatus}
+        />
+      )}
       <AppModal
+        open={appStatus?.open!}
+        title={appName}
         appId={appId}
         modalZIndex={modalZIndex}
-        open={!!open}
-        title={appName}
-        isMax={!!isMax}
-        isMin={!!isMin}
-        onPointerDown={() => {
-          // 点击窗口时提升层级，保证窗口置顶行为与其它应用一致
-          setModalZIndex(appId)
-        }}
-        onMinimize={() => onMinimize(appId)}
-        onMaximize={() => onMaximize(appId)}
-        onRestore={() => onRestore(appId)}
-        onClose={() => {
-          closeApp(appId)
-        }}
+        isMax={isMax!}
+        isMin={isMin!}
+        onPointerDown={() => openApp(appId)}
+        onMinimize={() => { onMinimize(appId) }}
+        onMaximize={() => { onMaximize(appId) }}
+        onRestore={() => { onRestore(appId) }}
+        onClose={() => closeApp(appId)}
       >
         <div className={styles['yanpan-host']}>
           {status === 'checking' && (
@@ -104,9 +109,9 @@ function AppYanpan(props: AppComponentProps) {
               <div className={styles['yanpan-tip-cmd']}>
                 启动方式：<br />
                 ① 后端：<code>cd D:/devfile/codefile/1209xinshuzhen-gongan/backend<br />
-                python -m uvicorn app.main:app --host 0.0.0.0 --port 8000</code><br />
+                  python -m uvicorn app.main:app --host 0.0.0.0 --port 8000</code><br />
                 ② 前端：<code>cd D:/devfile/codefile/1209xinshuzhen-gongan/frontend-react<br />
-                npm run dev</code><br />
+                  npm run dev</code><br />
                 ③ 启动后点击下方按钮重新连接
               </div>
               <Button type="primary" icon={<ReloadOutlined />} onClick={retry}>重新连接</Button>

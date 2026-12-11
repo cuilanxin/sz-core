@@ -24,27 +24,29 @@ function AppWelcome(props: AppComponentProps) {
     setAppIconZindex
   } = useHome();
   const { appId, appName, icon, color, } = appConfig;
-  const { open, isMax, isMin, x, y, modalZIndex, iconZindex } = appStatus || {}
+  const { open, isMax, isMin, x, y, modalZIndex, iconZindex, destopIcon } = appStatus || {}
   const { isDark, toggleMode, brightness, glassStrength } = useTheme()
 
 
   return (
     <React.Fragment>
-      <DesktopIcon
-        appId={appId}
-        appName={appName}
-        icon={icon}
-        color={color!}
-        index={index}
-        x={x}
-        y={y}
-        onPointerDown={()=> {
-          setAppIconZindex(appId)
-        }}
-        iconZindex={iconZindex}
-        onDoubleClick={() => openApp(appId)}
-        onChangePosition={updateAppStatus}
-      />
+      {destopIcon && (
+        <DesktopIcon
+          appId={appId}
+          appName={appName}
+          icon={icon}
+          color={color!}
+          index={index}
+          x={x}
+          y={y}
+          onPointerDown={() => {
+            setAppIconZindex(appId)
+          }}
+          iconZindex={iconZindex}
+          onDoubleClick={() => openApp(appId)}
+          onChangePosition={updateAppStatus}
+        />
+      )}
 
       <AppModal
         open={open!}

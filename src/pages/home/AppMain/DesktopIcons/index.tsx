@@ -30,7 +30,7 @@ function DesktopIcons() {
       })}
       {windowOnlyApps.map((appStatus) => {
         const appConfig = appConfigs[appStatus.appId]
-        const AppComponent = appConfig.component!
+        const AppComponent = appConfig.component! || AppUnknow
 
         return (
           <AppComponent

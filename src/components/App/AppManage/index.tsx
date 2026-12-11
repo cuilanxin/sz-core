@@ -12,26 +12,28 @@ function AppManage({ appConfig, appStatus, index }: AppComponentProps) {
     setAppIconZindex
   } = useHome()
   const { appId, appName, icon, color } = appConfig
-  const { x, y, isMax, isMin, modalZIndex, iconZindex } = appStatus
+  const { x, y, isMax, isMin, modalZIndex, iconZindex, destopIcon } = appStatus
 
 
   return (
     <>
-      <DesktopIcon
-        appId={appId}
-        appName={appName}
-        icon={icon}
-        color={color!}
-        index={index}
-        x={x}
-        y={y}
-        onPointerDown={()=> {
-          setAppIconZindex(appId)
-        }}
-        iconZindex={iconZindex}
-        onDoubleClick={() => openApp(appId)}
-        onChangePosition={updateAppStatus}
-      />
+      {destopIcon && (
+        <DesktopIcon
+          appId={appId}
+          appName={appName}
+          icon={icon}
+          color={color!}
+          index={index}
+          x={x}
+          y={y}
+          onPointerDown={() => {
+            setAppIconZindex(appId)
+          }}
+          iconZindex={iconZindex}
+          onDoubleClick={() => openApp(appId)}
+          onChangePosition={updateAppStatus}
+        />
+      )}
 
       <AppModal
         open={!!appStatus?.open}
