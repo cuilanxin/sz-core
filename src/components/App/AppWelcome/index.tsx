@@ -38,9 +38,9 @@ function AppWelcome(props: AppComponentProps) {
       />
 
       <AppModal
-        open={!!open}
+        open={open!}
         title={appName}
-        isMax={!!isMax}
+        isMax={isMax!}
         onMinimize={() => {}}
         onMaximize={() => onMaximize(appId)}
         onRestore={() => onRestore(appId)}

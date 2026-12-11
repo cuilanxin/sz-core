@@ -13,8 +13,6 @@ export class AppStatus {
   // public y: React.CSSProperties['top']
   public x?: number
   public y?: number
-  /** 窗口尺寸，最大化时用于记录最大化前的可还原矩形。 */
-
   public tabBarIndex: number;
   public destopIcon: boolean;
   public taskbarIcon: boolean;

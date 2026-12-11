@@ -47,6 +47,15 @@ const mockList: AppListItem[] = [
     y: 200,
     destopIcon: true,
     taskbarIcon: true,
+  },
+  {
+    appId: 'feedback',
+    appName: '反馈',
+    tabBarIndex: 4,
+    x: 0,
+    y: 300,
+    destopIcon: true,
+    taskbarIcon: false,
   }
 ]
 
