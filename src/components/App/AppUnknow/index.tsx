@@ -18,7 +18,7 @@ function AppUnknow(props: AppComponentProps) {
   } = props;
   const { updateAppStatus } = useHome()
   const { appId, appName } = appConfig || { }
-  const { x, y } = appStatus || {}
+  const { x, y, iconZindex } = appStatus || {}
   // const { openApp } = useHome();
   const prefix = '未知应用：';
 
@@ -32,6 +32,7 @@ function AppUnknow(props: AppComponentProps) {
         index={index}
         x={x}
         y={y}
+        iconZindex={iconZindex}
         onChangePosition={updateAppStatus}
         onDoubleClick={() => {
           message.warning('请联系管理员。应用id：' + appId)

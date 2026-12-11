@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useTheme } from '@/context/ThemeContext'
-import { BASE_Z_INDEX, bringToFront } from '@/utils/zIndex'
+import { BASE_Z_INDEX } from '@/utils/zIndex'
 import TitleBar, { type TitleBarProps } from './TitleBar'
 import TvPowerOffClose from './TvPowerOffClose'
 import ParticleDriftOutClose from './ParticleDriftOutClose'
@@ -21,6 +21,9 @@ interface AppModalProps extends TitleBarProps {
   isMin: boolean
   /** 对应 dock 按钮的 appId，用于最小化动画精确定位图标。 */
   appId?: string
+  /** 由 AppStatus.modalZIndex 传入，决定窗口层级。 */
+  modalZIndex?: number;
+  onPointerDown?: (e: PointerEvent<HTMLDivElement>) => void;
 }
 
 interface Rect {
@@ -163,11 +166,10 @@ function getDockIconRect(appId: string | undefined, appName: string): Rect {
 }
 
 function AppModal(props: AppModalProps) {
-  const { open, children, onClose, isMax, isMin, title, appId, ...titleBarProps } = props
+  const { onPointerDown, open, children, onClose, isMax, isMin, title, appId, modalZIndex, ...titleBarProps } = props
   const { modalCloseAnimation, tvPowerOffDuration, particleDensity } = useTheme()
   const [rect, setRect] = useState<Rect>(createInitialRect)
   const [closing, setClosing] = useState(false)
-  const [zIndex, setZIndex] = useState(BASE_Z_INDEX)
   const [openPhase, setOpenPhase] = useState<OpenPhase>('idle')
   const [maximizing, setMaximizing] = useState(false)
   const [minimizing, setMinimizing] = useState(false)
@@ -187,12 +189,11 @@ function AppModal(props: AppModalProps) {
     rectRef.current = rect
   }, [rect])
 
-  // open 上升沿：重置关闭态、置顶，并同步进入「准备」阶段。
+  // open 上升沿：重置关闭态并同步进入「准备」阶段。
   // 必须用 useLayoutEffect，保证浏览器绘制前就把窗口设为缩小透明，避免闪一帧完整窗口。
   useLayoutEffect(() => {
     if (open && !prevOpenRef.current) {
       setClosing(false)
-      setZIndex(bringToFront())
       setOpenPhase('prepare')
     }
     prevOpenRef.current = open
@@ -493,17 +494,16 @@ function AppModal(props: AppModalProps) {
 
   return (
     <div
+      onPointerDown={onPointerDown}
       onPointerLeave={onPointerLeave}
       onPointerMove={onPointerMove}
-      // 点击或拖拽窗口任意位置都取新层级，最后操作的窗口排在最上层。
-      onPointerDown={() => setZIndex(bringToFront())}
       className={rootClassName}
       style={{
         left: rect.x,
         top: rect.y,
         width: rect.width,
         height: rect.height,
-        zIndex,
+        zIndex: modalZIndex ?? BASE_Z_INDEX,
         '--open-scale': OPEN_SCALE,
       } as CSSProperties}
     >

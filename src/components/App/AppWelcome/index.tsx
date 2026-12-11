@@ -17,9 +17,14 @@ function AppWelcome(props: AppComponentProps) {
     appStatus,
     index,
   } = props;
-  const { openApp, closeApp, updateAppStatus, onMinimize, onMaximize, onRestore } = useHome();
+  const { 
+    openApp, closeApp, 
+    updateAppStatus, 
+    onMinimize, onMaximize, onRestore, 
+    setAppIconZindex
+  } = useHome();
   const { appId, appName, icon, color, } = appConfig;
-  const { open, isMax, isMin, x, y } = appStatus || {}
+  const { open, isMax, isMin, x, y, modalZIndex, iconZindex } = appStatus || {}
   const { isDark, toggleMode, brightness, glassStrength } = useTheme()
 
 
@@ -33,6 +38,10 @@ function AppWelcome(props: AppComponentProps) {
         index={index}
         x={x}
         y={y}
+        onPointerDown={()=> {
+          setAppIconZindex(appId)
+        }}
+        iconZindex={iconZindex}
         onDoubleClick={() => openApp(appId)}
         onChangePosition={updateAppStatus}
       />
@@ -41,8 +50,10 @@ function AppWelcome(props: AppComponentProps) {
         open={open!}
         title={appName}
         appId={appId}
+        modalZIndex={modalZIndex}
         isMax={isMax!}
         isMin={isMin!}
+        onPointerDown={() => openApp(appId)}
         onMinimize={() => onMinimize(appId)}
         onMaximize={() => onMaximize(appId)}
         onRestore={() => onRestore(appId)}

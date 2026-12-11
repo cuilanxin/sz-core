@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
-import { BASE_Z_INDEX, bringToFront } from '@/utils/zIndex'
+import { useEffect, useRef, type CSSProperties, type PointerEvent, type ReactNode } from 'react'
+import { BASE_Z_INDEX } from '@/utils/zIndex'
 import styles from './index.module.less'
 import { Tooltip } from 'antd'
 
@@ -12,6 +12,9 @@ export interface DesktopIconProps {
   y?: number
   /** 默认纵向排列的序号（从 0 开始，左上角起）。 */
   index?: number
+  /** 图标层级，由业务层（AppStatus.iconZindex）传入，组件只负责渲染。 */
+  iconZindex?: number
+  onPointerDown?:  (e: PointerEvent<HTMLButtonElement>) => void;
   onChangePosition?: (appId: string, position: { x: number, y: number }) => void;
   onClick?: () => void
   onDoubleClick?: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void
@@ -45,11 +48,12 @@ function DesktopIcon(props: DesktopIconProps) {
     index = 0,
     x,
     y,
+    iconZindex,
     onClick,
     onDoubleClick,
-    onChangePosition
+    onChangePosition,
+    onPointerDown: propsPointerDown
   } = props
-  const [zIndex, setZIndex] = useState(BASE_Z_INDEX)
   const dragRef = useRef<DragState | null>(null)
   const btnRef = useRef<HTMLButtonElement>(null)
 
@@ -65,9 +69,8 @@ function DesktopIcon(props: DesktopIconProps) {
 
 
   const onPointerDown = (event: PointerEvent<HTMLButtonElement>) => {
+    propsPointerDown?.(event);
     if (event.button !== 0) return
-    // 最后按下的图标取新层级，和 AppModal 共用同一套顺序。
-    setZIndex(bringToFront())
     event.currentTarget.setPointerCapture(event.pointerId)
     dragRef.current = {
       pointerId: event.pointerId,
@@ -144,7 +147,7 @@ function DesktopIcon(props: DesktopIconProps) {
         onDoubleClick={onDoubleClick}
         style={
           {
-            zIndex,
+            zIndex: iconZindex ?? BASE_Z_INDEX,
             '--icon-color': color,
           } as CSSProperties
         }

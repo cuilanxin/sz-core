@@ -15,9 +15,20 @@ function AppSettings(props: AppComponentProps) {
     appStatus,
     index,
   } = props;
-  const { openApp, updateAppStatus, closeApp, onMinimize, onMaximize, onRestore } = useHome();
+  const { 
+    openApp, closeApp, 
+    updateAppStatus, 
+    onMinimize, onMaximize, onRestore,
+    setModalZIndex, setAppIconZindex 
+  } = useHome();
   const { appId, appName, icon, color } = appConfig;
-  const { open, isMax, isMin, x, y } = appStatus || {}
+  const { 
+    open, 
+    isMax, isMin, 
+    x, y, 
+    modalZIndex, iconZindex, 
+    
+  } = appStatus || {}
 
   // useEffect(() => {
   //   updateAppStatus(appId, {x, y})
@@ -33,16 +44,22 @@ function AppSettings(props: AppComponentProps) {
         y={y}
         color={color!}
         index={index}
+        onPointerDown={()=> {
+          setAppIconZindex(appId)
+        }}
+        iconZindex={iconZindex}
         onDoubleClick={() => openApp(appId)}
         onChangePosition={updateAppStatus}
       />
 
       <AppModal
+        modalZIndex={modalZIndex}
         open={open!}
         title={appName}
         appId={appId}
         isMax={isMax!}
         isMin={isMin!}
+        onPointerDown={() => openApp(appId)}
         onMinimize={() => onMinimize(appId)}
         onMaximize={() => onMaximize(appId)}
         onRestore={() => onRestore(appId)}

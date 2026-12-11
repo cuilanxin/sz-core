@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { BASE_Z_INDEX, ICON_Z_INDEX_LIMIT } from '@/utils/zIndex'
 import type { AppListItem } from './useGetAppList'
 // import { appConfigs } from '@/components/App/app-config';
 
@@ -13,6 +14,8 @@ export class AppStatus {
   // public y: React.CSSProperties['top']
   public x?: number
   public y?: number
+  public modalZIndex?: number
+  public iconZindex?: number;
   public tabBarIndex: number;
   public destopIcon: boolean;
   public taskbarIcon: boolean;
@@ -26,6 +29,8 @@ export class AppStatus {
       isMax: boolean,
       x?: number,
       y?: number,
+      modalZIndex: number;
+      iconZindex: number;
       tabBarIndex: number,
       destopIcon: boolean,
       taskbarIcon: boolean
@@ -42,12 +47,16 @@ export class AppStatus {
       isMax,
       x,
       y,
+      modalZIndex,
+      iconZindex
     } = params;
     this.appName = appName;
     this.appId = appId;
     this.open = open || false;
     this.isMin = isMin || false;
     this.isMax = isMax || false;
+    this.modalZIndex = modalZIndex || 20
+    this.iconZindex = iconZindex || 20
     this.x = x;
     this.y = y;
     this.tabBarIndex = tabBarIndex;
@@ -68,6 +77,10 @@ export interface useAppConfigReturn {
   onRestore: (id: string) => void
   closeApp: (id: string) => void
   updateAppStatus: (id: string, appParams: Partial<AppStatus>) => void
+  /** 设置应用窗口层级。 */
+  setModalZIndex: (id: string) => void
+  /** 设置应用图标层级。 */
+  setAppIconZindex: (id: string) => void
   appStatusList: AppStatus[],
   onTidy: () => void;
   /** 任务栏图标拖拽换位：把 fromId 移到 toId 的位置，并按新顺序重排 tabBarIndex。 */
@@ -100,12 +113,37 @@ function useAppConfig(appList: AppListItem[]): useAppConfigReturn {
     )
   }
 
+  /**
+   * 层级分两段：图标段 [BASE_Z_INDEX, ICON_Z_INDEX_LIMIT)，窗口段从 ICON_Z_INDEX_LIMIT 起。
+   * 这样窗口层级恒大于图标层级，图标无论怎么置顶都不会盖住窗口。
+   */
+  const getMaxZIndex = (
+    list: AppStatus[],
+    key: 'modalZIndex' | 'iconZindex',
+    floor: number,
+  ) => list.reduce((max, status) => Math.max(max, status[key] ?? floor), floor)
+
+  const setModalZIndex: useAppConfigReturn['setModalZIndex'] = (appId) => {
+    const maxZIndex = getMaxZIndex(appStatusList, 'modalZIndex', ICON_Z_INDEX_LIMIT - 1)
+    updateAppStatus(appId, { modalZIndex: maxZIndex + 1 })
+  }
+
+  const setAppIconZindex: useAppConfigReturn['setAppIconZindex'] = (appId) => {
+    const maxZIndex = getMaxZIndex(appStatusList, 'iconZindex', BASE_Z_INDEX - 1)
+    // 图标层级封顶在图标段内，不会溢进窗口段。
+    const nextZIndex = Math.min(maxZIndex + 1, ICON_Z_INDEX_LIMIT - 1)
+    updateAppStatus(appId, { iconZindex: nextZIndex })
+  }
+
   const closeApp: useAppConfigReturn['closeApp'] = (appId) => {
+    updateAppStatus(appId, { iconZindex: BASE_Z_INDEX, modalZIndex: BASE_Z_INDEX })
+    // 关闭时两个层级都回到基准值，避免层级持续累加。
     updateAppStatus(appId, { open: false })
   }
 
   const openApp: useAppConfigReturn['openApp'] = (appId) => {
-    updateAppStatus(appId, { open: true, isMin: false });
+    updateAppStatus(appId, { open: true, isMin: false })
+    setModalZIndex(appId)
   }
 
   const onMinimize: useAppConfigReturn['onMinimize'] = (appId) => {
@@ -151,6 +189,8 @@ function useAppConfig(appList: AppListItem[]): useAppConfigReturn {
     openApp,
     closeApp,
     updateAppStatus,
+    setModalZIndex,
+    setAppIconZindex,
     onTidy,
     reorderDockApp,
     onMinimize,

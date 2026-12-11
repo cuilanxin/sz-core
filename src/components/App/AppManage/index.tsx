@@ -5,9 +5,14 @@ import type { AppComponentProps } from '../app-config'
 import ManagePanel from './ManagePanel'
 
 function AppManage({ appConfig, appStatus, index }: AppComponentProps) {
-  const { onRestore, onMaximize, onMinimize, openApp, closeApp, updateAppStatus } = useHome()
+  const { 
+    onRestore, onMaximize, onMinimize, 
+    openApp, closeApp, 
+    updateAppStatus,
+    setAppIconZindex
+  } = useHome()
   const { appId, appName, icon, color } = appConfig
-  const { x, y, isMax, isMin } = appStatus
+  const { x, y, isMax, isMin, modalZIndex, iconZindex } = appStatus
 
 
   return (
@@ -20,6 +25,10 @@ function AppManage({ appConfig, appStatus, index }: AppComponentProps) {
         index={index}
         x={x}
         y={y}
+        onPointerDown={()=> {
+          setAppIconZindex(appId)
+        }}
+        iconZindex={iconZindex}
         onDoubleClick={() => openApp(appId)}
         onChangePosition={updateAppStatus}
       />
@@ -28,8 +37,10 @@ function AppManage({ appConfig, appStatus, index }: AppComponentProps) {
         open={!!appStatus?.open}
         title={appName}
         appId={appId}
+        modalZIndex={modalZIndex}
         isMax={isMax!}
         isMin={isMin!}
+        onPointerDown={() => openApp(appId)}
         onMinimize={() => {onMinimize(appId)}}
         onMaximize={() => {onMaximize(appId)}}
         onRestore={() => {onRestore(appId)}}

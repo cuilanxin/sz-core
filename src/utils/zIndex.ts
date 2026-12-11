@@ -1,20 +1,20 @@
 /**
- * 交互层级管理。
+ * 交互层级基准值。
  *
- * AppModal 与 DesktopIcon 共用同一套递增层级：
- * 每次「打开 / 按下」都取一个新值，最后操作的元素一定排在最上层。
- *
- * 注意：必须在事件回调或 effect 中调用，不要在 render 阶段直接调用，
- * 否则重复渲染会白白消耗层级号。
+ * 层级不再由全局计数器分配，而是作为业务状态存放在 AppStatus：
+ * - modalZIndex 控制应用窗口（AppModal）的层级；
+ * - iconZindex 控制桌面图标（DesktopIcon）的层级。
+ * 由 useAppConfig 的 setModalZIndex / setAppIconZindex 统一维护，
+ * 基础组件只接收层级值并渲染。
  */
 
 /** 与既有 CSS 默认值保持一致，作为未交互元素的初始层级。 */
 export const BASE_Z_INDEX = 20
 
-let currentZIndex = BASE_Z_INDEX
-
-/** 取一个新的、比当前所有已交互元素都高的层级。 */
-export function bringToFront(): number {
-  currentZIndex += 1
-  return currentZIndex
-}
+/**
+ * 图标层级的上限（不含），同时也是窗口层级的起点。
+ * - 图标段：[BASE_Z_INDEX, ICON_Z_INDEX_LIMIT)
+ * - 窗口段：[ICON_Z_INDEX_LIMIT, +∞)
+ * 两段不重叠，保证 AppModal 的层级永远高于 DesktopIcon 的层级。
+ */
+export const ICON_Z_INDEX_LIMIT = BASE_Z_INDEX + 1000
