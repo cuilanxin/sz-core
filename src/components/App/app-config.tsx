@@ -8,7 +8,8 @@ import {
   MessageOutlined,
   RobotOutlined,
   CloudOutlined,
-  SearchOutlined
+  SearchOutlined,
+  AimOutlined
 } from '@ant-design/icons'
 import AppManage from "./AppManage"
 import AppSettings from "./AppSettings"
@@ -19,6 +20,7 @@ import AppCloud from "./AppCloud"
 import AppGlobalSearch from "./AppGlobalSearch"
 import AppTrash from "./AppTrash"
 import type { AppStatus } from "@/context/home/useAppConfig"
+import AppYanpan from "./AppYanpan"
 
 export interface AppComponentProps {
   appConfig: AppConfig,
@@ -38,6 +40,14 @@ export interface AppConfig {
 }
 
 export const appConfigs: Record<string, AppConfig> = {
+   yanpan: {
+    appId: 'yanpan',
+    appName: '研判中心',
+    component: AppYanpan,
+    icon: <AimOutlined />,
+    color: '#1668dc',
+    gradient: 'linear-gradient(145deg, #4096ff, #1668dc)',
+  },
   welcome: {
     appId: 'welcome',
     appName: '欢迎使用',

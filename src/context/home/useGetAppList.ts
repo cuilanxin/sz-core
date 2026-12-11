@@ -83,7 +83,16 @@ const mockList: AppListItem[] = [
     y: 600,
     destopIcon: true,
     taskbarIcon: true,
-  }
+  },
+   {
+    appId: 'yanpan',
+    appName: '研判中心',
+    x: 0,
+    y: 700,
+    tabBarIndex: 0,
+    destopIcon: true,
+    taskbarIcon: true,
+  },
 ]
 
 export interface UseGetAppListReturn {
