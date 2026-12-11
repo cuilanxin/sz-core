@@ -18,6 +18,9 @@ import styles from './index.module.less'
 interface AppModalProps extends TitleBarProps {
   children?: ReactNode
   open: boolean
+  isMin: boolean
+  /** 对应 dock 按钮的 appId，用于最小化动画精确定位图标。 */
+  appId?: string
 }
 
 interface Rect {
@@ -54,6 +57,8 @@ const OPEN_SCALE = 0.24
 const OPEN_DURATION_MS = 260
 // 最大化/还原的 rect 过渡时长，需与 less 中 .app-modal-maximizing 的 transition 一致。
 const MAX_ANIMATION_MS = 280
+// 最小化/还原的动画时长，需与 less 中 .app-modal-minimizing 的 transition 一致。
+const MINIMIZE_ANIMATION_MS = 320
 
 /**
  * 顶部安全边界：优先取 GlobalStatusBar 的实际底部；
@@ -127,20 +132,56 @@ function createMaximizedRect(): Rect {
   }
 }
 
+/**
+ * 任务栏中对应应用的图标矩形，作为最小化动画的终点 / 还原动画的起点。
+ * 优先按 data-app-id 精确定位（见 Taskbar/DockButton）；
+ * 找不到时退回按应用名（aria-label）匹配，兼容旧结构。
+ * 两者都找不到时回退到视口底部中央的一个小方块，保证动画仍有收束目标。
+ */
+function getDockIconRect(appId: string | undefined, appName: string): Rect {
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-dock-item]'))
+  const target = (appId && items.find((item) => item.getAttribute('data-app-id') === appId))
+    || items.find((item) => item.getAttribute('aria-label') === appName)
+
+  if (target) {
+    const rect = target.getBoundingClientRect()
+    return {
+      x: Math.round(rect.left),
+      y: Math.round(rect.top),
+      width: Math.round(rect.width),
+      height: Math.round(rect.height),
+    }
+  }
+
+  const size = 44
+  return {
+    x: Math.round((window.innerWidth - size) / 2),
+    y: window.innerHeight - size - 8,
+    width: size,
+    height: size,
+  }
+}
+
 function AppModal(props: AppModalProps) {
-  const { open, children, onClose, isMax, ...titleBarProps } = props
+  const { open, children, onClose, isMax, isMin, title, appId, ...titleBarProps } = props
   const { modalCloseAnimation, tvPowerOffDuration, particleDensity } = useTheme()
   const [rect, setRect] = useState<Rect>(createInitialRect)
   const [closing, setClosing] = useState(false)
   const [zIndex, setZIndex] = useState(BASE_Z_INDEX)
   const [openPhase, setOpenPhase] = useState<OpenPhase>('idle')
   const [maximizing, setMaximizing] = useState(false)
+  const [minimizing, setMinimizing] = useState(false)
+  // 最小化动画完成后真正隐藏窗口；此前仍挂载以承载反向还原动画。
+  const [minimizedHidden, setMinimizedHidden] = useState(false)
   const rectRef = useRef(rect)
   const interactionRef = useRef<Interaction | null>(null)
   const prevOpenRef = useRef(false)
   // 最大化前的矩形；isMax 下降沿用它还原位置与尺寸。
   const restoreRectRef = useRef<Rect | null>(null)
   const prevIsMaxRef = useRef(!!isMax)
+  // 最小化前的矩形；isMin 下降沿用它反向放大还原。
+  const minRestoreRectRef = useRef<Rect | null>(null)
+  const prevIsMinRef = useRef(!!isMin)
 
   useEffect(() => {
     rectRef.current = rect
@@ -197,6 +238,56 @@ function AppModal(props: AppModalProps) {
     }, MAX_ANIMATION_MS)
     return () => window.clearTimeout(timer)
   }, [maximizing, isMax])
+
+  // isMin 变化：上升沿记录当前矩形并缩到 dock 图标，下降沿反向放大还原。
+  useLayoutEffect(() => {
+    const nextMin = !!isMin
+    if (nextMin === prevIsMinRef.current) return
+    prevIsMinRef.current = nextMin
+
+    if (nextMin) {
+      // 记录最小化前的矩形；若正处于最大化过渡，以目标全屏矩形为准。
+      minRestoreRectRef.current = isMax
+        ? createMaximizedRect()
+        : { ...rectRef.current }
+      setMinimizedHidden(false)
+      setOpenPhase('idle')
+    } else {
+      // 还原：先解除隐藏并挂上过渡，下一帧写回原矩形。
+      setMinimizedHidden(false)
+    }
+    setMinimizing(true)
+  }, [isMin, isMax])
+
+  // minimizing 打开后的下一帧写入目标矩形，触发 left/top/width/height 过渡。
+  useEffect(() => {
+    if (!minimizing) return
+    let raf2 = 0
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        if (isMin) {
+          setRect(getDockIconRect(appId, title))
+        } else if (minRestoreRectRef.current) {
+          setRect(minRestoreRectRef.current)
+        }
+      })
+    })
+    return () => {
+      cancelAnimationFrame(raf1)
+      cancelAnimationFrame(raf2)
+    }
+  }, [minimizing, isMin, appId, title])
+
+  // 过渡结束后移除 transition；最小化隐藏窗口，还原则清掉记录的矩形。
+  useEffect(() => {
+    if (!minimizing) return
+    const timer = window.setTimeout(() => {
+      setMinimizing(false)
+      if (isMin) setMinimizedHidden(true)
+      else minRestoreRectRef.current = null
+    }, MINIMIZE_ANIMATION_MS)
+    return () => window.clearTimeout(timer)
+  }, [minimizing, isMin])
 
   // 准备阶段在下一帧（双 rAF 确保样式已提交）切到动画阶段，触发过渡。
   // 用 layout effect 而非普通 effect，减少一次绘制间隙。
@@ -291,8 +382,8 @@ function AppModal(props: AppModalProps) {
       mode: Interaction['mode'],
       direction?: ResizeDirection,
     ) => {
-      // 最大化状态下不允许拖拽/缩放，避免全屏窗口被拖走或改变尺寸。
-      if (isMax || maximizing) return
+      // 最大化/最小化状态下不允许拖拽/缩放。
+      if (isMax || maximizing || isMin || minimizing) return
       if (event.button !== 0) return
       event.preventDefault()
       const captureEl = event.currentTarget
@@ -309,7 +400,7 @@ function AppModal(props: AppModalProps) {
       }
       document.body.style.userSelect = 'none'
     },
-    [isMax, maximizing],
+    [isMax, maximizing, isMin, minimizing],
   )
 
   const handleTitleDragStart = useCallback(
@@ -350,6 +441,8 @@ function AppModal(props: AppModalProps) {
     openPhase === 'animate' ? styles['app-modal-open-animate'] : '',
     maximizing ? styles['app-modal-maximizing'] : '',
     isMax ? styles['app-modal-maximized'] : '',
+    minimizing ? styles['app-modal-minimizing'] : '',
+    minimizedHidden ? styles['app-modal-minimized-hidden'] : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -364,7 +457,8 @@ function AppModal(props: AppModalProps) {
       <div className={styles['app-modal-frame']}>
         <TitleBar
           {...titleBarProps}
-          isMax={!!isMax}
+          title={title}
+          isMax={isMax!}
           onClose={handleCloseRequest}
           onDragStart={handleTitleDragStart}
         />
@@ -415,7 +509,7 @@ function AppModal(props: AppModalProps) {
     >
       {animatedContent}
 
-      {!isMax && RESIZE_HANDLES.map((direction) => (
+      {!isMax && !isMin && !minimizing && RESIZE_HANDLES.map((direction) => (
         <div
           key={direction}
           className={`${styles['app-modal-handle']} ${styles[`app-modal-handle-${direction}`]}`}

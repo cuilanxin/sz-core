@@ -7,7 +7,7 @@ import FeedbackPanel from './FeedbackPanel'
 function AppFeedback({ appConfig, appStatus, index }: AppComponentProps) {
   const { onRestore, onMaximize, onMinimize, openApp, closeApp, updateAppStatus } = useHome()
   const { appId, appName, icon, color } = appConfig
-  const { x, y, isMax } = appStatus
+  const { x, y, isMax, isMin } = appStatus
 
   return (
     <>
@@ -26,7 +26,9 @@ function AppFeedback({ appConfig, appStatus, index }: AppComponentProps) {
       <AppModal
         open={!!appStatus?.open}
         title={appName}
+        appId={appId}
         isMax={isMax!}
+        isMin={isMin!}
         onMinimize={() => { onMinimize(appId) }}
         onMaximize={() => { onMaximize(appId) }}
         onRestore={() => { onRestore(appId) }}

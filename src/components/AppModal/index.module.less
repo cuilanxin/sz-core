@@ -46,6 +46,31 @@
     }
   }
 
+  // 最小化/还原过渡：窗口整体缩到（或放大自）任务栏图标，同时淡出淡入。
+  // 该 class 只在切换瞬间挂载，避免影响拖拽/缩放。
+  &-minimizing {
+    // 解除 min 宽高兜底，否则窗口会卡在 360×220，缩不到图标大小。
+    min-width: 0;
+    min-height: 0;
+    transition:
+      left 320ms cubic-bezier(0.4, 0, 0.2, 1),
+      top 320ms cubic-bezier(0.4, 0, 0.2, 1),
+      width 320ms cubic-bezier(0.4, 0, 0.2, 1),
+      height 320ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 260ms ease,
+      transform 320ms cubic-bezier(0.4, 0, 0.2, 1);
+    transform-origin: center bottom;
+  }
+
+  // 最小化动画结束后彻底隐藏，但仍挂载以承载反向还原动画。
+  &-minimized-hidden {
+    min-width: 0;
+    min-height: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
   // 外壳的视觉已移入 shell（动画内部），这里不再提前透明。
   &-closing {
     pointer-events: none;

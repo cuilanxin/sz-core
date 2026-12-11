@@ -15,9 +15,9 @@ function AppSettings(props: AppComponentProps) {
     appStatus,
     index,
   } = props;
-  const { openApp, updateAppStatus, closeApp, onMaximize, onRestore } = useHome();
+  const { openApp, updateAppStatus, closeApp, onMinimize, onMaximize, onRestore } = useHome();
   const { appId, appName, icon, color } = appConfig;
-  const { open, isMax, x, y } = appStatus || {}
+  const { open, isMax, isMin, x, y } = appStatus || {}
 
   // useEffect(() => {
   //   updateAppStatus(appId, {x, y})
@@ -40,8 +40,10 @@ function AppSettings(props: AppComponentProps) {
       <AppModal
         open={open!}
         title={appName}
+        appId={appId}
         isMax={isMax!}
-        onMinimize={() => {}}
+        isMin={isMin!}
+        onMinimize={() => onMinimize(appId)}
         onMaximize={() => onMaximize(appId)}
         onRestore={() => onRestore(appId)}
         onClose={() => {

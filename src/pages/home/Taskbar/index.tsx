@@ -95,6 +95,7 @@ function DockButton(props: {
       <button
         type="button"
         data-dock-item
+        data-app-id={appId}
         draggable
         className={[
           styles.taskbarDockItem,
@@ -257,7 +258,7 @@ function Taskbar() {
   }, { alwaysApp: Array<AppStatus>(), conditionalApp: Array<AppStatus>() })
 
   const allList = [...alwaysApp, ...conditionalApp]
-  console.log('cuilanxin allList', allList)
+  
   return (
     <footer className={styles.taskbar} aria-label="程序坞" data-taskbar="">
       <div
