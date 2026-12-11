@@ -5,26 +5,11 @@ import {
   useState,
   type CSSProperties,
   type MouseEvent,
-  type ReactNode,
 } from 'react'
-import {
-  CalendarOutlined,
-  CodeOutlined,
-  CompassOutlined,
-  DeleteOutlined,
-  FileTextOutlined,
-  MailOutlined,
-  MessageOutlined,
-  PictureOutlined,
-  PlayCircleFilled,
-  SettingOutlined,
-  SmileOutlined,
-} from '@ant-design/icons'
 import { useTheme } from '@/context/ThemeContext'
 import styles from './Taskbar.module.less'
 import { useHome } from '@/context/home'
 import { appConfigs, type AppConfig } from '@/components/App/app-config'
-import type { AppListItem } from '@/context/home/useGetAppList'
 import type { AppStatus } from '@/context/home/useAppConfig'
 
 
