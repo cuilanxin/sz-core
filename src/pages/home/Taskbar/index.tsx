@@ -15,44 +15,33 @@ import type { AppStatus } from '@/context/home/useAppConfig'
 
 
 interface DockGeometry {
-  itemSize: number
-  centers: number[]
-  contentWidth: number
+  /** 程序坞内容区中心的视口横坐标，作为指针偏移的参考原点。 */
+  centerX: number
+  /** 各槽位中心相对内容区中心的水平偏移（基准布局，未放大时测得）。 */
+  offsets: number[]
   influenceRadius: number
 }
 
-interface Restriction {
-  MAX_SCALE: number;
-  SEPARATOR_WIDTH: number;
-  SLOT_COUNT: number;
-}
-
-function readGeometry(dock: HTMLElement, restriction: Restriction): DockGeometry | null {
-  const { SEPARATOR_WIDTH, SLOT_COUNT } = restriction
-  const firstItem = dock.querySelector<HTMLElement>('[data-dock-item]')
-  if (!firstItem) return null
-
-  const style = getComputedStyle(dock)
-  const itemSize = firstItem.offsetWidth || 52
-  const gap = Number.parseFloat(style.gap) || 0
-
-  // 基准布局下各槽位中心相对内容区左边缘的位置。
-  // 分隔线去掉 margin 后仅占自身 1px 宽度。
-  const centers: number[] = []
-  let cursor = 0
-  for (let i = 0; i < SLOT_COUNT; i += 1) {
-    if (i === 4 || i === SLOT_COUNT - 1) cursor += SEPARATOR_WIDTH
-    centers.push(cursor + itemSize / 2)
-    cursor += itemSize + gap
-  }
-  const contentWidth = cursor - gap
+/**
+ * 直接读取真实 DOM 槽位的基准布局，而不是按固定数量推算。
+ * 常驻图标之外，打开后才显示的非常驻应用（如 ai助手、反馈）也会占据槽位，
+ * 硬编码槽位数会让 centers 比实际图标少，导致放大峰值整体错位。
+ * 必须在所有槽位都处于基准缩放（scales 为空）时调用，测得的偏移才稳定。
+ */
+function readGeometry(dock: HTMLElement): DockGeometry {
+  const dockRect = dock.getBoundingClientRect()
+  const centerX = dockRect.left + dockRect.width / 2
+  const slots = Array.from(dock.querySelectorAll<HTMLElement>('[data-dock-slot]'))
+  const offsets = slots.map((slot) => {
+    const rect = slot.getBoundingClientRect()
+    return rect.left + rect.width / 2 - centerX
+  })
 
   return {
-    itemSize,
-    centers,
-    contentWidth,
+    centerX,
+    offsets,
     // 影响范围以程序坞自身宽度为基准，窄屏自动收窄，避免波及过多图标。
-    influenceRadius: Math.min(160, Math.max(110, contentWidth * 0.21)),
+    influenceRadius: Math.min(160, Math.max(110, dockRect.width * 0.21)),
   }
 }
 
@@ -164,25 +153,25 @@ function Taskbar() {
     return () => window.removeEventListener('resize', reset)
   }, [])
 
+  // 图标集合变化（打开/关闭非常驻应用、拖拽换位）后槽位布局改变，
+  // 必须重新测量，否则仍按旧的槽位数计算放大峰值而错位。
+  useEffect(() => {
+    geometryRef.current = null
+    setScales([])
+    setFocusedIndex(null)
+  }, [appStatusList])
+
   const updateMotion = (clientX: number) => {
     const dock = dockRef.current
     if (!dock) return
     const MAX_SCALE = 1.5
-    const SEPARATOR_WIDTH = 1
-    const SLOT_COUNT = appStatusList?.filter(app => app.taskbarIcon).length + 1
-    const restriction = {
-      MAX_SCALE,
-      SEPARATOR_WIDTH,
-      SLOT_COUNT
-    }
-    const geometry = geometryRef.current ?? readGeometry(dock, restriction)
-    if (!geometry) return
+    const geometry = geometryRef.current ?? readGeometry(dock)
     geometryRef.current = geometry
 
-    // 程序坞居中于视口，用视口中心作为固定参考点，
-    // 避免槽位变宽后 dock 自身中心偏移造成的反馈抖动。
-    const pointerOffset = clientX - window.innerWidth / 2
-    const offsets = geometry.centers.map((center) => center - geometry.contentWidth / 2)
+    const offsets = geometry.offsets
+    // 程序坞用 left:50% + translateX(-50%) 居中，内容区中心即视口中心，
+    // 以它为固定参考点，避免槽位变宽后 dock 自身边界移动造成的反馈抖动。
+    const pointerOffset = clientX - geometry.centerX
 
     let peakIndex = 0
     let peakDistance = Number.POSITIVE_INFINITY
