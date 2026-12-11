@@ -7,6 +7,8 @@ export interface DesktopIconProps {
   appName: string
   icon: ReactNode
   color: string
+  x: number;
+  y: number
   /** 默认纵向排列的序号（从 0 开始，左上角起）。 */
   index?: number
   onClick?: () => void
@@ -39,12 +41,14 @@ function DesktopIcon(props: DesktopIconProps) {
     icon,
     color,
     index = 0,
+    x,
+    y,
     onClick,
     onDoubleClick,
   } = props
   const [position, setPosition] = useState({
-    x: 0,
-    y: index * (ITEM_HEIGHT + ITEM_GAP),
+    x: x ?? 0,
+    y: y ?? index * (ITEM_HEIGHT + ITEM_GAP),
   })
   const [dragging, setDragging] = useState(false)
   const dragRef = useRef<DragState | null>(null)

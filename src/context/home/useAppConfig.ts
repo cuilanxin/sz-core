@@ -9,8 +9,10 @@ export class AppStatus {
   public open?: boolean
   public isMin?: boolean
   public isMax?: boolean
-  public x: React.CSSProperties['left']
-  public y: React.CSSProperties['top']
+  // public x: React.CSSProperties['left']
+  // public y: React.CSSProperties['top']
+   public x: number
+  public y: number
   public width?: React.CSSProperties['width']
   public height?: React.CSSProperties['height']
   public tabBarIndex: number;
@@ -24,8 +26,8 @@ export class AppStatus {
       open: boolean,
       isMin: boolean,
       isMax: boolean,
-      x: React.CSSProperties['left'],
-      y: React.CSSProperties['top'],
+      x: number,
+      y: number,
       width: React.CSSProperties['width'],
       height: React.CSSProperties['height'],
       tabBarIndex: number,

@@ -7,6 +7,7 @@ import ManagePanel from './ManagePanel'
 function AppManage({ appConfig, appStatus, index }: AppComponentProps) {
   const { openApp, closeApp } = useHome()
   const { appId, appName, icon, color } = appConfig
+  const { x, y } = appStatus
 
   return (
     <>
@@ -16,6 +17,8 @@ function AppManage({ appConfig, appStatus, index }: AppComponentProps) {
         icon={icon}
         color={color!}
         index={index}
+        x={x}
+        y={y}
         onDoubleClick={() => openApp(appId)}
       />
 

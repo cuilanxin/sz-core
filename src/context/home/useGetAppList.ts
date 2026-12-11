@@ -4,8 +4,8 @@ import { useState, useEffect } from 'react'
 export interface AppListItem {
   appId: string;
   appName: string;
-  x: React.CSSProperties['left'];
-  y: React.CSSProperties['top'];
+  x: number;
+  y: number;
   tabBarIndex: number;
   destopIcon: boolean;
   taskbarIcon: boolean;
