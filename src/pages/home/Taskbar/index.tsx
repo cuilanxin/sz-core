@@ -244,6 +244,19 @@ function Taskbar() {
     setDropTargetId(null)
   }
 
+  // const alwaysApp = appStatusList.filter(appStatus => appStatus.taskbarIcon);
+  // const conditionalApp = appStatusList.filter
+  const { alwaysApp, conditionalApp } = appStatusList.reduce((pre, cur) => {
+    if (cur.taskbarIcon) {
+      pre.alwaysApp.push(cur)
+    } else if(cur.open){
+      pre.conditionalApp.push(cur)
+    }
+    return pre;
+
+  }, { alwaysApp: Array<AppStatus>(), conditionalApp: Array<AppStatus>() })
+
+  const allList = [...alwaysApp, ...conditionalApp]
   return (
     <footer className={styles.taskbar} aria-label="程序坞" data-taskbar="">
       <div
@@ -252,8 +265,8 @@ function Taskbar() {
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
       >
-        {appStatusList.map((appStatus, index) => {
-          if (!appStatus?.taskbarIcon) return
+        {allList.map((appStatus, index) => {
+          // if (!appStatus?.taskbarIcon) return
           const appConfig = appConfigs[appStatus.appId];
 
           return (
@@ -276,7 +289,7 @@ function Taskbar() {
                 onDrop={handleDockDrop}
                 onDragEnd={handleDockDragEnd}
               />
-              
+
               {appStatus.appId === 'trash' && index + 1 < appStatusList.length && (
                 <span className={styles.taskbarDockSeparator} aria-hidden="true" />
               )}
