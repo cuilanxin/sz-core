@@ -1,4 +1,13 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
 import { useTheme } from '@/context/ThemeContext'
 import { BASE_Z_INDEX, bringToFront } from '@/utils/zIndex'
 import TitleBar, { type TitleBarProps } from './TitleBar'
@@ -38,6 +47,11 @@ const GRIP_SIZE = 80
 const DRAG_THRESHOLD = 4
 
 const RESIZE_HANDLES: ResizeDirection[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw']
+
+// 打开动画：从窗口中心放大淡入，接近 antd Modal 的 zoom 手感。
+type OpenPhase = 'idle' | 'prepare' | 'animate'
+const OPEN_SCALE = 0.24
+const OPEN_DURATION_MS = 260
 
 /**
  * 顶部安全边界：优先取 GlobalStatusBar 的实际底部；
@@ -97,20 +111,51 @@ function AppModal(props: AppModalProps) {
   const [rect, setRect] = useState<Rect>(createInitialRect)
   const [closing, setClosing] = useState(false)
   const [zIndex, setZIndex] = useState(BASE_Z_INDEX)
+  const [openPhase, setOpenPhase] = useState<OpenPhase>('idle')
   const rectRef = useRef(rect)
   const interactionRef = useRef<Interaction | null>(null)
+  const prevOpenRef = useRef(false)
 
   useEffect(() => {
     rectRef.current = rect
   }, [rect])
 
-  // 每次重新打开窗口时重置关闭动画状态，并把窗口置顶。
-  useEffect(() => {
-    if (open) {
+  // open 上升沿：重置关闭态、置顶，并同步进入「准备」阶段。
+  // 必须用 useLayoutEffect，保证浏览器绘制前就把窗口设为缩小透明，避免闪一帧完整窗口。
+  useLayoutEffect(() => {
+    if (open && !prevOpenRef.current) {
       setClosing(false)
       setZIndex(bringToFront())
+      setOpenPhase('prepare')
     }
+    prevOpenRef.current = open
   }, [open])
+
+  // 准备阶段在下一帧（双 rAF 确保样式已提交）切到动画阶段，触发过渡。
+  // 用 layout effect 而非普通 effect，减少一次绘制间隙。
+  useLayoutEffect(() => {
+    if (openPhase !== 'prepare') return
+    let raf2 = 0
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setOpenPhase('animate'))
+    })
+    return () => {
+      cancelAnimationFrame(raf1)
+      cancelAnimationFrame(raf2)
+    }
+  }, [openPhase])
+
+  // 动画结束后回到 idle，移除 transform，让拖拽/缩放不受影响。
+  useEffect(() => {
+    if (openPhase !== 'animate') return
+    const timer = window.setTimeout(() => setOpenPhase('idle'), OPEN_DURATION_MS)
+    return () => window.clearTimeout(timer)
+  }, [openPhase])
+
+  // 若正在关闭，直接退出打开动画阶段，避免两套 transform 相互覆盖。
+  useEffect(() => {
+    if (closing) setOpenPhase('idle')
+  }, [closing])
 
   // 状态栏挂载后校正一次初始位置，保证首屏也遵循顶部安全边界。
   useEffect(() => {
@@ -232,6 +277,8 @@ function AppModal(props: AppModalProps) {
   const rootClassName = [
     styles['app-modal'],
     closing ? styles['app-modal-closing'] : '',
+    openPhase === 'prepare' ? styles['app-modal-open-prepare'] : '',
+    openPhase === 'animate' ? styles['app-modal-open-animate'] : '',
   ]
     .filter(Boolean)
     .join(' ')
@@ -291,7 +338,8 @@ function AppModal(props: AppModalProps) {
         width: rect.width,
         height: rect.height,
         zIndex,
-      }}
+        '--open-scale': OPEN_SCALE,
+      } as CSSProperties}
     >
       {animatedContent}
 

@@ -239,7 +239,7 @@ function ControlCenter() {
         >
           恢复默认设置
         </Button>
-        <span className={styles['control-footer-note']}>重置效果</span>
+        <span className={styles['control-footer-note']}>重置显示效果</span>
       </div>
     </div>
   )
