@@ -1,0 +1,242 @@
+.app-cloud {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 13px;
+
+  &-sidebar {
+    display: flex;
+    flex: 0 0 200px;
+    flex-direction: column;
+    width: 200px;
+    padding: 18px 14px;
+    border-right: 1px solid var(--divider);
+    background: color-mix(in srgb, var(--card-bg) 55%, transparent);
+  }
+
+  &-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 0 6px 16px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &-brand-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(145deg, #64b2ff, #0a84ff);
+    color: #fff;
+    font-size: 15px;
+  }
+
+  &-new {
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  &-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 16px;
+  }
+
+  &-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 11px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+
+    :global(.anticon) {
+      font-size: 15px;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+    }
+  }
+
+  &-nav-active {
+    background: var(--app-primary-color);
+    color: #fff;
+
+    &:hover {
+      background: var(--app-primary-color);
+    }
+  }
+
+  &-storage {
+    margin-top: auto;
+    padding: 14px 6px 0;
+  }
+
+  &-storage-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: var(--text-tertiary);
+    font-size: 11px;
+  }
+
+  &-storage-track {
+    height: 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  }
+
+  &-storage-fill {
+    display: block;
+    width: 36%;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--app-primary-color);
+  }
+
+  &-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &-toolbar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  &-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  &-tools {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &-search {
+    width: 150px;
+  }
+
+  &-list-head,
+  &-row {
+    display: grid;
+    grid-template-columns: 1fr 90px 110px 60px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  &-list-head {
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--divider);
+    color: var(--text-tertiary);
+    font-size: 11px;
+  }
+
+  &-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  &-row {
+    padding: 10px 18px;
+    border-bottom: 1px solid color-mix(in srgb, var(--divider) 60%, transparent);
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+    }
+  }
+
+  &-row-name {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &-file-icon {
+    display: inline-flex;
+    flex: 0 0 26px;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    color: var(--app-primary-color);
+  }
+
+  &-row-star {
+    color: #ffb340;
+    font-size: 12px;
+  }
+
+  &-row-cell {
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+
+  &-row-actions {
+    display: flex;
+    gap: 12px;
+    color: var(--text-tertiary);
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  &-empty {
+    padding: 40px 0;
+    color: var(--text-tertiary);
+    font-size: 12px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-cloud {
+    &-sidebar {
+      display: none;
+    }
+
+    &-list-head,
+    &-row {
+      grid-template-columns: 1fr 70px 40px;
+    }
+
+    &-row-cell:nth-child(3),
+    &-list-head span:nth-child(3) {
+      display: none;
+    }
+  }
+}

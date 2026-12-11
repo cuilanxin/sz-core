@@ -1,0 +1,146 @@
+.global-search {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 13px;
+
+  &-input-wrap {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--divider);
+  }
+
+  &-input-icon {
+    color: var(--app-primary-color);
+    font-size: 18px;
+  }
+
+  &-input {
+    font-size: 15px;
+
+    input {
+      color: var(--text-primary);
+    }
+  }
+
+  &-body {
+    flex: 1;
+    min-height: 0;
+    padding: 8px 14px 18px;
+    overflow-y: auto;
+  }
+
+  &-hot {
+    padding: 12px 8px 16px;
+  }
+
+  &-hot-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 12px;
+    color: var(--text-tertiary);
+    font-size: 11.5px;
+  }
+
+  &-hot-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    button {
+      padding: 6px 13px;
+      border: 1px solid var(--divider);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.18s ease, color 0.18s ease;
+
+      &:hover {
+        border-color: var(--app-primary-color);
+        color: var(--app-primary-color);
+      }
+    }
+  }
+
+  &-group {
+    margin-top: 12px;
+  }
+
+  &-group-title {
+    margin: 0 0 8px;
+    padding: 0 8px;
+    color: var(--text-tertiary);
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  &-result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+    }
+  }
+
+  &-result-icon {
+    display: inline-flex;
+    flex: 0 0 34px;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--app-primary-color) 14%, transparent);
+    color: var(--app-primary-color);
+    font-size: 16px;
+  }
+
+  &-result-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &-result-title {
+    color: var(--text-primary);
+    font-size: 13px;
+  }
+
+  &-result-sub {
+    color: var(--text-tertiary);
+    font-size: 11px;
+  }
+
+  &-result-arrow {
+    color: var(--text-tertiary);
+    font-size: 12px;
+  }
+
+  &-empty {
+    padding: 40px 0;
+    color: var(--text-tertiary);
+    font-size: 12px;
+    text-align: center;
+  }
+}

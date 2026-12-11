@@ -6,13 +6,18 @@ import {
   DeleteOutlined,
   SmileOutlined,
   MessageOutlined,
-  RobotOutlined
+  RobotOutlined,
+  CloudOutlined,
+  SearchOutlined
 } from '@ant-design/icons'
 import AppManage from "./AppManage"
 import AppSettings from "./AppSettings"
 import AppWelcome from "./AppWelcome"
 import AppFeedback from "./AppFeedback"
 import AppAIDialogue from "./AppAIDialogue"
+import AppCloud from "./AppCloud"
+import AppGlobalSearch from "./AppGlobalSearch"
+import AppTrash from "./AppTrash"
 import type { AppStatus } from "@/context/home/useAppConfig"
 
 export interface AppComponentProps {
@@ -59,7 +64,9 @@ export const appConfigs: Record<string, AppConfig> = {
   trash: {
     appId: 'trash',
     appName: '废纸篓',
+    component: AppTrash,
     icon: <DeleteOutlined />,
+    color: '#8e8e93',
     gradient: 'linear-gradient(145deg, #d8d8de, #a0a0a8)',
   },
   feedback: {
@@ -77,6 +84,22 @@ export const appConfigs: Record<string, AppConfig> = {
     icon: <RobotOutlined />,
     color: '#7d7aff',
     gradient: 'linear-gradient(145deg, #9d9bff, #5b5bd6)',
+  },
+  cloud: {
+    appId: 'cloud',
+    appName: '云盘',
+    component: AppCloud,
+    icon: <CloudOutlined />,
+    color: '#0a84ff',
+    gradient: 'linear-gradient(145deg, #64b2ff, #0a84ff)',
+  },
+  globalSearch: {
+    appId: 'globalSearch',
+    appName: '全局搜索',
+    component: AppGlobalSearch,
+    icon: <SearchOutlined />,
+    color: '#30d158',
+    gradient: 'linear-gradient(145deg, #5ce37e, #28b34a)',
   },
 
 

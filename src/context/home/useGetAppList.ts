@@ -65,6 +65,24 @@ const mockList: AppListItem[] = [
     y: 400,
     destopIcon: true,
     taskbarIcon: false,
+  },
+  {
+    appId: 'cloud',
+    appName: '云盘',
+    tabBarIndex: 6,
+    x: 0,
+    y: 500,
+    destopIcon: true,
+    taskbarIcon: true,
+  },
+  {
+    appId: 'globalSearch',
+    appName: '全局搜索',
+    tabBarIndex: 7,
+    x: 0,
+    y: 600,
+    destopIcon: true,
+    taskbarIcon: true,
   }
 ]
 
