@@ -75,6 +75,8 @@ export interface useAppConfigReturn {
   updateAppStatus: (id: string, appParams: Partial<AppStatus>) => void
   appStatusList: AppStatus[],
   onTidy: () => void;
+  /** 任务栏图标拖拽换位：把 fromId 移到 toId 的位置，并按新顺序重排 tabBarIndex。 */
+  reorderDockApp: (fromId: string, toId: string) => void;
 }
 
 
@@ -120,11 +122,38 @@ function useAppConfig(appList: AppListItem[]): useAppConfigReturn {
     setAppStatusList((current) => current.map(({ x, y, ...rest }) => rest))
   }, [])
 
+  // 任务栏拖拽换位：把 fromId 移到 toId 所在位置，并按新顺序重排 tabBarIndex。
+  // 只在任务栏可见项之间换位；不可见项（如桌面专属应用）保持原位置与索引不动。
+  const reorderDockApp = useCallback<useAppConfigReturn['reorderDockApp']>(
+    (fromId, toId) => {
+      if (fromId === toId) return
+      setAppStatusList((current) => {
+        const fromIndex = current.findIndex((item) => item.appId === fromId)
+        const toIndex = current.findIndex((item) => item.appId === toId)
+        if (fromIndex < 0 || toIndex < 0) return current
+
+        const next = [...current]
+        const [moved] = next.splice(fromIndex, 1)
+        next.splice(toIndex, 0, moved)
+
+        // 重新编号：任务栏可见项按新顺序 0..n-1，不可见项保留原 tabBarIndex。
+        let visibleIndex = 0
+        return next.map((item) =>
+          item.taskbarIcon
+            ? { ...item, tabBarIndex: visibleIndex++ }
+            : item,
+        )
+      })
+    },
+    [],
+  )
+
   return {
     openApp,
     closeApp,
     updateAppStatus,
     onTidy,
+    reorderDockApp,
     appStatusList,
   }
 }

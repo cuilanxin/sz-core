@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type DragEvent,
   type MouseEvent,
 } from 'react'
 import { useTheme } from '@/context/ThemeContext'
@@ -61,15 +62,30 @@ function DockButton(props: {
   isDark: boolean
   scale: number
   isFocused: boolean
+  isDragging: boolean
+  isDropTarget: boolean
+  onDragStart: (appId: string) => void
+  onDragEnter: (appId: string) => void
+  onDragOver: (event: DragEvent<HTMLButtonElement>) => void
+  onDrop: (appId: string) => void
+  onDragEnd: () => void
 }) {
-  const { appConfig, isDark, scale, isFocused, } = props
+  const {
+    appConfig, isDark, scale, isFocused,
+    isDragging, isDropTarget,
+    onDragStart, onDragEnter, onDragOver, onDrop, onDragEnd,
+  } = props
   const { openApp, appStatusList } = useHome()
   const { appId, appName, icon, color, gradient } = appConfig;
   const isActive = appStatusList?.some(appStatus => appStatus.appId === appId && appStatus.open)
 
   return (
     <div
-      className={`${styles.taskbarDockSlot}${isFocused ? ` ${styles.taskbarFocused}` : ''}`}
+      className={[
+        styles.taskbarDockSlot,
+        isFocused ? styles.taskbarFocused : '',
+        isDropTarget ? styles['taskbar-dock-drop-target'] : '',
+      ].filter(Boolean).join(' ')}
       data-dock-slot
       style={{ '--dock-slot-scale': scale } as CSSProperties}
     >
@@ -79,11 +95,25 @@ function DockButton(props: {
       <button
         type="button"
         data-dock-item
+        draggable
         className={[
           styles.taskbarDockItem,
-          isActive && styles.taskbarActive
+          isActive && styles.taskbarActive,
+          isDragging ? styles['taskbar-dock-dragging'] : '',
         ].filter(Boolean).join(' ')}
         onClick={() => openApp(appId)}
+        onDragStart={(event) => {
+          event.dataTransfer.effectAllowed = 'move'
+          event.dataTransfer.setData('text/plain', appId)
+          onDragStart(appId)
+        }}
+        onDragEnter={() => onDragEnter(appId)}
+        onDragOver={onDragOver}
+        onDrop={(event) => {
+          event.preventDefault()
+          onDrop(appId)
+        }}
+        onDragEnd={onDragEnd}
         aria-label={appName}
         style={
           {
@@ -110,11 +140,16 @@ function DockButton(props: {
 
 function Taskbar() {
   const { isDark } = useTheme()
-  const { appStatusList } = useHome()
+  const { appStatusList, reorderDockApp } = useHome()
   const dockRef = useRef<HTMLDivElement>(null)
   const geometryRef = useRef<DockGeometry | null>(null)
   const [scales, setScales] = useState<number[]>([])
   const [focusedIndex, setFocusedIndex] = useState<number | null>(null)
+  // 拖拽换位：记录被拖项与当前悬停的目标项。dragId 用 ref 同步读取，
+  // 避免 dataTransfer 在不同浏览器下 getData 的时机差异。
+  const [dragId, setDragId] = useState<string | null>(null)
+  const dragIdRef = useRef<string | null>(null)
+  const [dropTargetId, setDropTargetId] = useState<string | null>(null)
 
 
   // 视口/布局变化时丢弃缓存尺寸，避免响应式切换后计算错乱。
@@ -176,6 +211,39 @@ function Taskbar() {
     setFocusedIndex(null)
   }
 
+  const handleDockDragStart = (appId: string) => {
+    dragIdRef.current = appId
+    setDragId(appId)
+  }
+
+  const handleDockDragEnter = (appId: string) => {
+    if (dragIdRef.current && dragIdRef.current !== appId) {
+      setDropTargetId(appId)
+    }
+  }
+
+  const handleDockDragOver = (event: DragEvent<HTMLButtonElement>) => {
+    // 允许放置，否则 drop 事件不会触发。
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'move'
+  }
+
+  const handleDockDrop = (appId: string) => {
+    const sourceId = dragIdRef.current
+    if (sourceId && sourceId !== appId) {
+      reorderDockApp(sourceId, appId)
+      // 换位后槽位顺序变化，丢弃几何缓存，下一次移动重新测量。
+      geometryRef.current = null
+    }
+    handleDockDragEnd()
+  }
+
+  const handleDockDragEnd = () => {
+    dragIdRef.current = null
+    setDragId(null)
+    setDropTargetId(null)
+  }
+
   return (
     <footer className={styles.taskbar} aria-label="程序坞">
       <div
@@ -190,7 +258,7 @@ function Taskbar() {
 
           return (
             <Fragment key={appStatus.appId}>
-              {appStatus.appId === 'trash' && (
+              {appStatus.appId === 'trash' && !!index && (
                 <span className={styles.taskbarDockSeparator} aria-hidden="true" />
               )}
 
@@ -200,7 +268,18 @@ function Taskbar() {
                 isDark={isDark}
                 scale={scales[index] ?? 1}
                 isFocused={focusedIndex === index}
+                isDragging={dragId === appStatus.appId}
+                isDropTarget={dropTargetId === appStatus.appId}
+                onDragStart={handleDockDragStart}
+                onDragEnter={handleDockDragEnter}
+                onDragOver={handleDockDragOver}
+                onDrop={handleDockDrop}
+                onDragEnd={handleDockDragEnd}
               />
+              
+              {appStatus.appId === 'trash' && index + 1 < appStatusList.length && (
+                <span className={styles.taskbarDockSeparator} aria-hidden="true" />
+              )}
             </Fragment>
           )
         })}

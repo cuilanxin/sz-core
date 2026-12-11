@@ -111,6 +111,24 @@
     opacity: 0.85;
   }
 
+  /* 拖拽换位：被拖起的图标降透明度，目标槽位给出落点提示。 */
+  &-dock-dragging {
+    opacity: 0.35;
+  }
+
+  &-dock-drop-target::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    width: 3px;
+    height: 60%;
+    border-radius: 2px;
+    background: var(--app-primary-color);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
   &-dock-item-icon {
     display: grid;
     place-items: center;
