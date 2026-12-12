@@ -1,0 +1,125 @@
+.control-platform {
+  height: 100%;
+  min-height: 0;
+  padding: 24px 28px;
+  overflow: auto;
+  color: var(--text-primary);
+  font-size: 13px;
+
+  &-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+
+    h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      font-weight: 650;
+    }
+
+    p {
+      margin: 0;
+      color: var(--text-tertiary);
+      font-size: 12px;
+    }
+  }
+
+  &-head-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #ff9f0a, #d97200);
+    color: #fff;
+    font-size: 20px;
+  }
+
+  &-summary {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--card-bg) 60%, transparent);
+      font-size: 12px;
+    }
+
+    span:first-child { color: #30d158; }
+    span:nth-child(2) { color: #ff9f0a; }
+    span:last-child { color: #ff453a; }
+  }
+
+  &-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--divider);
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--card-bg) 70%, transparent);
+    color: var(--text-primary);
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      border-color: color-mix(in srgb, #ff9f0a 40%, transparent);
+    }
+  }
+
+  &-item-active {
+    border-color: #ff9f0a;
+    background: color-mix(in srgb, #ff9f0a 7%, transparent);
+  }
+
+  &-dot {
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  &-normal { background: #30d158; }
+  &-warning { background: #ff9f0a; }
+  &-error { background: #ff453a; }
+
+  &-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+
+    strong {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    span {
+      color: var(--text-tertiary);
+      font-size: 11.5px;
+    }
+  }
+
+  &-arrow {
+    color: var(--text-tertiary);
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .control-platform { padding: 16px; }
+}

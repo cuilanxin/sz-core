@@ -9,7 +9,14 @@ import {
   RobotOutlined,
   CloudOutlined,
   SearchOutlined,
-  AimOutlined
+  AimOutlined,
+  ToolOutlined,
+  ApartmentOutlined,
+  BarChartOutlined,
+  InfoCircleOutlined,
+  SafetyCertificateOutlined,
+  EditOutlined,
+  BulbOutlined
 } from '@ant-design/icons'
 import AppManage from "./AppManage"
 import AppSettings from "./AppSettings"
@@ -21,6 +28,14 @@ import AppGlobalSearch from "./AppGlobalSearch"
 import AppTrash from "./AppTrash"
 import type { AppStatus } from "@/context/home/useAppConfig"
 import AppYanpan from "./AppYanpan"
+import AppOpsConfig from "./AppOpsConfig"
+import AppDataFlow from "./AppDataFlow"
+import AppDataCenter from "./AppDataCenter"
+import AppCenterIntro from "./AppCenterIntro"
+import AppBusinessCenter from "./AppBusinessCenter"
+import AppControlPlatform from "./AppControlPlatform"
+import AppAITranscript from "./AppAITranscript"
+import AppSmartAssistant from "./AppSmartAssistant"
 
 export interface AppComponentProps {
   appConfig: AppConfig,
@@ -110,6 +125,70 @@ export const appConfigs: Record<string, AppConfig> = {
     icon: <SearchOutlined />,
     color: '#30d158',
     gradient: 'linear-gradient(145deg, #5ce37e, #28b34a)',
+  },
+  opsConfig: {
+    appId: 'opsConfig',
+    appName: '运维配置中心',
+    component: AppOpsConfig,
+    icon: <ToolOutlined />,
+    color: '#5e6ad2',
+    gradient: 'linear-gradient(145deg, #7d88e8, #5e6ad2)',
+  },
+  dataFlow: {
+    appId: 'dataFlow',
+    appName: '数侦工作流',
+    component: AppDataFlow,
+    icon: <ApartmentOutlined />,
+    color: '#00838f',
+    gradient: 'linear-gradient(145deg, #26c6da, #00838f)',
+  },
+  dataCenter: {
+    appId: 'dataCenter',
+    appName: '数据展示中心',
+    component: AppDataCenter,
+    icon: <BarChartOutlined />,
+    color: '#0a84ff',
+    gradient: 'linear-gradient(145deg, #64b2ff, #0a84ff)',
+  },
+  centerIntro: {
+    appId: 'centerIntro',
+    appName: '中心简介',
+    component: AppCenterIntro,
+    icon: <InfoCircleOutlined />,
+    color: '#3f51b5',
+    gradient: 'linear-gradient(145deg, #5b6ee1, #3f51b5)',
+  },
+  businessCenter: {
+    appId: 'businessCenter',
+    appName: '综合业务中心',
+    component: AppBusinessCenter,
+    icon: <AppstoreOutlined />,
+    color: '#30d158',
+    gradient: 'linear-gradient(145deg, #5ce1d8, #248a3d)',
+  },
+  controlPlatform: {
+    appId: 'controlPlatform',
+    appName: '基础管控平台',
+    component: AppControlPlatform,
+    icon: <SafetyCertificateOutlined />,
+    color: '#ff9f0a',
+    gradient: 'linear-gradient(145deg, #ffb340, #d97200)',
+  },
+  aiTranscript: {
+    appId: 'aiTranscript',
+    appName: 'AI智能笔录',
+    component: AppAITranscript,
+    icon: <EditOutlined />,
+    color: '#af52de',
+    gradient: 'linear-gradient(145deg, #c77ce8, #af52de)',
+  },
+  smartAssistant: {
+    appId: 'smartAssistant',
+    appName: '智慧侦查助手',
+    component: AppSmartAssistant,
+    icon: <BulbOutlined />,
+    color: '#00c7be',
+    gradient: 'linear-gradient(145deg, #5ce1d8, #00a8a0)',
   },
 
 
