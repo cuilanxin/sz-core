@@ -7,26 +7,53 @@ import { DESKTOP_ICON_GAP, DESKTOP_ICON_HEIGHT, DESKTOP_ICON_WIDTH } from '@/com
 
 
 /**
+ * 顶部安全边界：优先取 GlobalStatusBar 的实际下沿；
+ * 状态栏尚未挂载时回退到全局 CSS 变量 --app-status-bar-height。
+ */
+function getDesktopSafeTop(): number {
+  if (typeof document === 'undefined') return 0
+
+  const statusBar = document.querySelector<HTMLElement>('[data-global-status-bar]')
+  if (statusBar) return statusBar.getBoundingClientRect().bottom
+
+  const cssHeight = Number.parseFloat(
+    getComputedStyle(document.documentElement).getPropertyValue('--app-status-bar-height'),
+  )
+  return Number.isFinite(cssHeight) ? cssHeight : 0
+}
+
+/**
  * 校验后端下发的桌面图标坐标：后端给的 y（如 700）在用户小屏上可能超出视口。
  * 这里按图标在桌面中的顺序纵向重排，一列排满就换到下一列，结果写回 appStatusList。
- * 容器 top 偏移需复刻 .desktop-icons 的样式（clamp(18px,3vh,40px) 及各断点）。
+ * 有效区域 = GlobalStatusBar 下沿 ~ Taskbar 上沿；x/y 是相对 .desktop-icons 的偏移，
+ * 所以高度要扣掉状态栏高度与容器 top，宽度要扣掉容器 left。
+ * 容器 top/left 偏移复刻 .desktop-icons 的样式（clamp 及各断点）。
  */
 function validateDesktopIconPosition(index: number): { x: number; y: number } {
   const viewportWidth = window.innerWidth
   const viewportHeight = window.innerHeight
+  const safeTop = getDesktopSafeTop()
   const containerTop = viewportWidth <= 720
     ? 16
     : viewportWidth <= 900
       ? 24
       : Math.min(40, Math.max(18, viewportHeight * 0.03))
+  const containerLeft = viewportWidth <= 720
+    ? 16
+    : viewportWidth <= 900
+      ? 24
+      : Math.min(40, Math.max(16, viewportWidth * 0.025))
   const rowStep = DESKTOP_ICON_HEIGHT + DESKTOP_ICON_GAP
-  // 视口内（扣除容器顶部偏移与底部留白）能完整放下的行数，至少 1 行。
-  const availableHeight = viewportHeight - containerTop - 8
+  const taskbar = document.querySelector<HTMLElement>('[data-taskbar]')
+  const taskbarTop = taskbar ? taskbar.getBoundingClientRect().top : viewportHeight
+  // 桌面可见区域内（扣除状态栏高度、容器 top 与底部任务栏）能完整放下的行数，至少 1 行。
+  const availableHeight = taskbarTop - safeTop - containerTop
   const rowsPerColumn = Math.max(1, Math.floor((availableHeight - DESKTOP_ICON_HEIGHT) / rowStep) + 1)
   const col = Math.floor(index / rowsPerColumn)
   const row = index % rowsPerColumn
+  const maxX = Math.max(0, viewportWidth - containerLeft - DESKTOP_ICON_WIDTH)
   return {
-    x: col * (DESKTOP_ICON_WIDTH + DESKTOP_ICON_GAP),
+    x: Math.min(col * (DESKTOP_ICON_WIDTH + DESKTOP_ICON_GAP), maxX),
     y: row * rowStep,
   }
 }
