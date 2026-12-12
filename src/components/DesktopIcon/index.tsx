@@ -20,9 +20,9 @@ export interface DesktopIconProps {
   onDoubleClick?: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>) => void
 }
 
-const ITEM_WIDTH = 84
-const ITEM_HEIGHT = 92
-const ITEM_GAP = 8
+export const DESKTOP_ICON_WIDTH = 84
+export const DESKTOP_ICON_HEIGHT = 92
+export const DESKTOP_ICON_GAP = 8
 const DRAG_THRESHOLD = 4
 
 interface DragState {
@@ -61,7 +61,7 @@ function DesktopIcon(props: DesktopIconProps) {
     if (dragRef.current?.moved) return;
     if (!btnRef.current) return;
     btnRef.current!.style.left = (x ?? 0) + "px";
-    btnRef.current!.style.top = (y ?? index * (ITEM_HEIGHT + ITEM_GAP)) + "px";
+    btnRef.current!.style.top = (y ?? index * (DESKTOP_ICON_HEIGHT + DESKTOP_ICON_GAP)) + "px";
 
   }, [x, y])
 
@@ -100,8 +100,8 @@ function DesktopIcon(props: DesktopIconProps) {
     const hostRect = host?.getBoundingClientRect()
     const offsetX = hostRect?.left ?? 0
     const offsetY = hostRect?.top ?? 0
-    const maxX = window.innerWidth - ITEM_WIDTH - offsetX
-    const maxY = window.innerHeight - ITEM_HEIGHT - offsetY
+    const maxX = window.innerWidth - DESKTOP_ICON_WIDTH - offsetX
+    const maxY = window.innerHeight - DESKTOP_ICON_HEIGHT - offsetY
     btnRef.current!.style.left = clamp(drag.originX + dx, maxX) + "px";
     btnRef.current!.style.top = clamp(drag.originY + dy, maxY) + "px";
     // setPosition({
@@ -139,7 +139,7 @@ function DesktopIcon(props: DesktopIconProps) {
         ref={(ref) => {
           if (!ref) return
           ref!.style.left = (x ?? 0) + "px";
-          ref!.style.top = (y ?? index * (ITEM_HEIGHT + ITEM_GAP)) + "px";
+          ref!.style.top = (y ?? index * (DESKTOP_ICON_HEIGHT + DESKTOP_ICON_GAP)) + "px";
           btnRef.current = ref
         }}
         data-desktop-icon={appId}

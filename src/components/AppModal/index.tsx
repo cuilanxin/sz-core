@@ -48,6 +48,11 @@ interface Interaction {
 
 const MIN_WIDTH = 360
 const MIN_HEIGHT = 220
+// 默认窗口尺寸：小屏用固定下限保证可用面积，大屏按比例放大（Math.max 取两者较大值）。
+const DEFAULT_WIDTH = 720
+const DEFAULT_HEIGHT = 480
+const DEFAULT_WIDTH_RATIO = 0.6
+const DEFAULT_HEIGHT_RATIO = 0.6
 // 拖拽到极限时，视口内至少保留的可抓取区域，窗口/内容不会完全跑出屏幕。
 const GRIP_SIZE = 80
 const DRAG_THRESHOLD = 4
@@ -83,8 +88,9 @@ function createInitialRect(): Rect {
   const viewportWidth = window.innerWidth
   const viewportHeight = window.innerHeight
   const safeTop = getSafeTop()
-  const width = Math.min(940, Math.max(MIN_WIDTH, viewportWidth - 48))
-  const height = Math.max(MIN_HEIGHT, Math.round(viewportHeight * 0.5))
+  // 固定值与视口比例取较大者：小屏不低于固定下限，大屏随视口放大。
+  const width = Math.max(DEFAULT_WIDTH, Math.round(viewportWidth * DEFAULT_WIDTH_RATIO))
+  const height = Math.max(DEFAULT_HEIGHT, Math.round(viewportHeight * DEFAULT_HEIGHT_RATIO))
   return clampRect({
     x: Math.max(0, Math.round((viewportWidth - width) / 2)),
     y: Math.max(safeTop, Math.round((viewportHeight - height) / 2)),

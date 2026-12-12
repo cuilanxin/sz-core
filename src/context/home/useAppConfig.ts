@@ -1,7 +1,35 @@
 import { useEffect, useState } from 'react'
 import { BASE_Z_INDEX, ICON_Z_INDEX_LIMIT } from '@/utils/zIndex'
 import type { AppListItem } from './useGetAppList'
+import { DESKTOP_ICON_GAP, DESKTOP_ICON_HEIGHT, DESKTOP_ICON_WIDTH } from '@/components/DesktopIcon';
 // import { appConfigs } from '@/components/App/app-config';
+
+
+
+/**
+ * 校验后端下发的桌面图标坐标：后端给的 y（如 700）在用户小屏上可能超出视口。
+ * 这里按图标在桌面中的顺序纵向重排，一列排满就换到下一列，结果写回 appStatusList。
+ * 容器 top 偏移需复刻 .desktop-icons 的样式（clamp(18px,3vh,40px) 及各断点）。
+ */
+function validateDesktopIconPosition(index: number): { x: number; y: number } {
+  const viewportWidth = window.innerWidth
+  const viewportHeight = window.innerHeight
+  const containerTop = viewportWidth <= 720
+    ? 16
+    : viewportWidth <= 900
+      ? 24
+      : Math.min(40, Math.max(18, viewportHeight * 0.03))
+  const rowStep = DESKTOP_ICON_HEIGHT + DESKTOP_ICON_GAP
+  // 视口内（扣除容器顶部偏移与底部留白）能完整放下的行数，至少 1 行。
+  const availableHeight = viewportHeight - containerTop - 8
+  const rowsPerColumn = Math.max(1, Math.floor((availableHeight - DESKTOP_ICON_HEIGHT) / rowStep) + 1)
+  const col = Math.floor(index / rowsPerColumn)
+  const row = index % rowsPerColumn
+  return {
+    x: col * (DESKTOP_ICON_WIDTH + DESKTOP_ICON_GAP),
+    y: row * rowStep,
+  }
+}
 
 
 export class AppStatus {
@@ -101,7 +129,17 @@ function useAppConfig(appList: AppListItem[]): useAppConfigReturn {
     // 浅拷贝每一项，切断与 appList 的引用共享，
     // 防止 updateAppStatus 写回时污染数据源并形成状态互相触发。
     const sorted = [...appList].sort((a, b) => a.tabBarIndex - b.tabBarIndex)
-    setAppStatusList(sorted.map((item) => ({ ...item })))
+    // 后端下发的 x/y 按桌面可见项的顺序做视口校验：纵向排列，一列放不下就换列。
+    // 非桌面图标（如废纸篓）保留后端原始坐标。
+    let desktopIndex = 0
+    setAppStatusList(sorted.map((item) => {
+      const next = { ...item }
+      if (next.destopIcon) {
+        Object.assign(next, validateDesktopIconPosition(desktopIndex))
+        desktopIndex += 1
+      }
+      return next
+    }))
   }, [appList])
 
   const updateAppStatus: useAppConfigReturn['updateAppStatus'] = (appId, appParams) => {
